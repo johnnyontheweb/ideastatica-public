@@ -36,7 +36,8 @@ namespace IdeaRstabPlugin.Factories
 				return null;
 			}
 
-			_resultsProvider.Prefetch(member.No);
+			_resultsProvider.Prefetch(member.No);			
+
 			return new RstabMember(objectFactory,
 						  _modelDataProvider,
 						  _resultsFactory,
@@ -71,6 +72,6 @@ namespace IdeaRstabPlugin.Factories
 			}
 
 			return true;
-		}
+		}		
 	}
 }

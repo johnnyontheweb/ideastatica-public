@@ -4,6 +4,7 @@ using IdeaStatiCa.RamToIdea.Factories;
 using IdeaStatiCa.RamToIdea.Providers;
 using RAMDATAACCESSLib;
 using System.Collections.Generic;
+using System.IO;
 
 namespace IdeaStatiCa.RamToIdea.BimApi
 {
@@ -11,7 +12,7 @@ namespace IdeaStatiCa.RamToIdea.BimApi
 	{
 		public RamLoadCase(IObjectFactory objectFactory, ILoadsProvider loadsProvider, int uid)
 		{
-			var ramLoadCase = loadsProvider.GetLoadCase(uid);
+			var ramLoadCase = loadsProvider.GetLoadCase(uid) ?? throw new InvalidDataException($"Load case '{uid}' was not found");
 			Id = uid.ToString();
 			Name = $"{ramLoadCase.strTypeLabel} ({ramLoadCase.strLoadCaseGroupLabel})";
 			var (lt, ls) = GetLoadCaseType(ramLoadCase.eLoadType);

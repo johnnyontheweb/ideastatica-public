@@ -95,7 +95,6 @@ namespace IdeaStatiCa.RamToIdea
 			_dbIo.LoadDataBase(_path);
 			_isOpen = true;
 			return _container.Resolve<RamModel>(new List<Autofac.Core.Parameter> { new TypedParameter(_countryCode.GetType(), _countryCode) });
-			//return _container.Resolve<RamModel>();
 		}
 
 		public void GetLastError(out string shortError, out string longError, out int errorId)

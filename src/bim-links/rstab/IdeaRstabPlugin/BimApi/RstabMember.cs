@@ -38,10 +38,10 @@ namespace IdeaRstabPlugin.BimApi
 
 		public bool MirrorZ => false;
 
-		public IdeaVector3D EccentricityBegin { get; } = new IdeaVector3D(0, 0, 0);
-		public IdeaVector3D EccentricityEnd { get; } = new IdeaVector3D(0, 0, 0);
-		public InsertionPoints InsertionPoint { get; }
-		public EccentricityReference EccentricityReference { get; }
+		public IdeaVector3D EccentricityBegin => _modelDataProvider.GetMemberEccentricity(GetData().EccentricityNo).begin;
+		public IdeaVector3D EccentricityEnd => _modelDataProvider.GetMemberEccentricity(GetData().EccentricityNo).end;
+		public InsertionPoints InsertionPoint => _modelDataProvider.GetMemberEccentricity(GetData().EccentricityNo).insertionPoint;
+		public EccentricityReference EccentricityReference => _modelDataProvider.GetMemberEccentricity(GetData().EccentricityNo).eccRef;
 
 		private readonly IObjectFactory _objectFactory;
 		private readonly IResultsFactory _resultsFactory;
@@ -59,7 +59,7 @@ namespace IdeaRstabPlugin.BimApi
 			_modelDataProvider = modelDataProvider;
 			_resultsFactory = resultsFactory;
 			_elementFactory = elementFactory;
-			_memberNo = memberNo;
+			_memberNo = memberNo;			
 
 			_logger.LogDebug($"Created {nameof(RstabMember)} with id {Id}");
 		}

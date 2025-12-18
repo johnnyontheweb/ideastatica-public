@@ -7,6 +7,7 @@ using IdeaStatiCa.RamToIdea.Sections;
 using RAMDATAACCESSLib;
 using System;
 using System.Collections.Generic;
+using System.IO;
 
 namespace IdeaStatiCa.RamToIdea.Factories
 {
@@ -68,7 +69,18 @@ namespace IdeaStatiCa.RamToIdea.Factories
 
 		public IIdeaLoadCase GetLoadCase(int uid)
 		{
-			return GetOrCreate(_loadCases, uid, () => new RamLoadCase(this, _loadsProvider, uid));
+			return GetOrCreate(_loadCases, uid, () =>
+			{
+				try
+				{
+					return new RamLoadCase(this, _loadsProvider, uid);
+				}
+				catch (InvalidDataException)
+				{
+					return null;
+				}
+			});
+			;
 		}
 
 		public IIdeaLoadGroup GetLoadGroup(string loadGroupName, LoadGroupType type)
@@ -81,7 +93,10 @@ namespace IdeaStatiCa.RamToIdea.Factories
 			if (!store.TryGetValue(key, out var value))
 			{
 				value = creator();
-				store.Add(key, value);
+				if (value is { })
+				{
+					store.Add(key, value);
+				}
 			}
 
 			return value;
