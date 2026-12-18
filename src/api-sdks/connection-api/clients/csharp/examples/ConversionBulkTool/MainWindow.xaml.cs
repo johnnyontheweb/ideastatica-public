@@ -22,7 +22,7 @@ namespace IdeaConWpfApp
 		{
 			InitializeComponent();
 			ProjectsList.ItemsSource = projectFiles;
-			IdeaPathText.Text = ideaPath = @"C:\Program Files\IDEA StatiCa\StatiCa 25.1\";
+			IdeaPathText.Text = ideaPath = @"C:\Program Files\IDEA StatiCa\StatiCa 26.0\";
 			DesignCodeComboBox.SelectedIndex = 0;
 			this.Closed += MainWindow_Closed;
 		}
@@ -37,8 +37,8 @@ namespace IdeaConWpfApp
 		{
 			var dialog = new System.Windows.Forms.FolderBrowserDialog()
 			{
-				Description = "Select folder where is API v25",
-				SelectedPath = @"C:\Program Files\IDEA StatiCa\StatiCa 25.1\"
+				Description = "Select the IDEA StatiCa installation folder",
+				SelectedPath = @"C:\Program Files\IDEA StatiCa\StatiCa 26.0\"
 			};
 
 			if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
@@ -76,11 +76,12 @@ namespace IdeaConWpfApp
 		public static CountryCode GetCountryCode(string selectedCode) => selectedCode switch
 		{
 			"AISC (America)" => CountryCode.American,
-			"IS800 (India)" => CountryCode.India,
+			"IS (India)" => CountryCode.India,
 			"CSA (Canada)" => CountryCode.Canada,
 			"AS (Australia)" => CountryCode.Australia,
 			"GB (China)" => CountryCode.CHN,
-			"HKG (Honk Kong)" => CountryCode.HKG,
+			"HKG (Hong Kong)" => CountryCode.HKG,
+			"SP (Russia)" => CountryCode.RUS,
 			_ => throw new NotImplementedException($"Selected code not implemented {selectedCode}")
 		};
 
@@ -149,7 +150,7 @@ namespace IdeaConWpfApp
 
 							await conClient.Project.CloseProjectAsync(conClient.ActiveProjectId);
 						}
-						catch (Exception ex)
+						catch (Exception)
 						{
 							project.IsFailed = true;      // ❌ mark failure
 							Dispatcher.Invoke(() => MessageLabel.Text = $"Failed: {project.FilePath}");

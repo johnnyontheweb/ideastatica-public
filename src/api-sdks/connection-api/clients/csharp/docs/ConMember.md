@@ -6,11 +6,13 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **IsContinuous** | **bool** |  | [optional] 
 **CrossSectionId** | **int?** |  | [optional] 
+**ConnectedBy** | **ConMemberConnectedByEnum** |  | [optional] 
 **MirrorY** | **bool?** |  | [optional] 
 **MirrorZ** | **bool?** |  | [optional] 
 **IsBearing** | **bool** |  | [optional] 
 **Position** | [**ConMemberPosition**](ConMemberPosition.md) |  | [optional] 
 **Model** | [**ConMemberModel**](ConMemberModel.md) |  | [optional] 
+**StiffnessAnalysis** | [**ConStiffnessAnalysis**](ConStiffnessAnalysis.md) |  | [optional] 
 **Id** | **int** |  | [optional] 
 **Name** | **string** |  | [optional] 
 **Active** | **bool** |  | [optional] 

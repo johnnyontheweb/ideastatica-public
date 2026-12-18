@@ -2,20 +2,21 @@
 
 | Method  | Description |
 |--------|-------------|
-| [**CloseProjectAsync**](ProjectApi.md#closeprojectasync) | Close the project. Needed for releasing resources in the service. |
-| [**DownloadProjectAsync**](ProjectApi.md#downloadprojectasync) | Download the actual ideacon project from the service. It includes alle changes which were made by previous API calls. |
-| [**GetActiveProjectsAsync**](ProjectApi.md#getactiveprojectsasync) | Get the list of projects in the service which were opened by the client which was connected by M:IdeaStatiCa.ConnectionRestApi.Controllers.ClientController.ConnectClient |
+| [**CloseProjectAsync**](ProjectApi.md#closeprojectasync) | Closes the project and releases resources in the service. |
+| [**CreateEmptyProjectAsync**](ProjectApi.md#createemptyprojectasync) | Creates a new empty IdeaCon project with no connections. |
+| [**DownloadProjectAsync**](ProjectApi.md#downloadprojectasync) | Downloads the current IdeaCon project from the service, including all changes made by previous API calls. |
+| [**GetActiveProjectsAsync**](ProjectApi.md#getactiveprojectsasync) | Gets the list of projects in the service that were opened by the client connected via M:IdeaStatiCa.ConnectionRestApi.Controllers.ClientController.ConnectClient. |
 | [**GetProjectDataAsync**](ProjectApi.md#getprojectdataasync) | Get data of the project. |
 | [**ImportIOMAsync**](ProjectApi.md#importiomasync) | Create the IDEA Connection project from IOM provided in xml format.  The parameter &#39;containerXmlFile&#39; passed in HTTP body represents :  [IdeaRS.OpenModel.OpenModelContainer](https://github.com/idea-statica/ideastatica-public/blob/main/src/IdeaRS.OpenModel/OpenModelContainer.cs)  which is serialized to XML string by  [IdeaRS.OpenModel.Tools.OpenModelContainerToXml](https://github.com/idea-statica/ideastatica-public/blob/main/src/IdeaRS.OpenModel/Tools.cs) |
-| [**OpenProjectAsync**](ProjectApi.md#openprojectasync) | Open ideacon project from ideaConFile |
+| [**OpenProjectAsync**](ProjectApi.md#openprojectasync) | Opens an IdeaCon project from the provided file. |
 | [**UpdateFromIOMAsync**](ProjectApi.md#updatefromiomasync) | Update the IDEA Connection project by [IdeaRS.OpenModel.OpenModelContainer](https://github.com/idea-statica/ideastatica-public/blob/main/src/IdeaRS.OpenModel/OpenModelContainer.cs)  (model and results).  IOM is passed in the body of the request as the xml string.  [IdeaRS.OpenModel.Tools.OpenModelContainerToXml](https://github.com/idea-statica/ideastatica-public/blob/main/src/IdeaRS.OpenModel/Tools.cs) should be used to generate the valid xml string |
-| [**UpdateProjectDataAsync**](ProjectApi.md#updateprojectdataasync) | Updates ConProjectData of project |
+| [**UpdateProjectDataAsync**](ProjectApi.md#updateprojectdataasync) | Updates ConProjectData of project. |
 
 <a id="closeproject"></a>
 ## **CloseProjectAsync**
-> **string CloseProjectAsync (Guid projectId)**
+> **void CloseProjectAsync (Guid projectId)**
 
-Close the project. Needed for releasing resources in the service.
+Closes the project and releases resources in the service.
 
 
 
@@ -23,11 +24,11 @@ Close the project. Needed for releasing resources in the service.
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** | The unique identifier of the project to be closed |  |
+| **projectId** | **Guid** | The unique identifier of the project to be closed. |  |
 
 ### Return type
 
-**string**
+void (empty response body)
 
 ### Example
 
@@ -49,7 +50,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -64,9 +65,8 @@ namespace Example
 
                     try
                     {
-                        // Close the project. Needed for releasing resources in the service.
-                        string result = await conClient.Project.CloseProjectAsync(projectId);
-                        Debug.WriteLine(result);
+                        // Closes the project and releases resources in the service.
+                        conClient.Project.CloseProjectAsync(projectId);
                     }
                     catch (ApiException  e)
                     {
@@ -97,7 +97,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/projects/{projectId}/close 
+> **GET** /api/5/projects/{projectId}/close 
 
 #### Using the CloseProjectWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -105,11 +105,8 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Close the project. Needed for releasing resources in the service.
-    ApiResponse<string> response = conClient.Project.CloseProjectWithHttpInfo(projectId);
-    Debug.Write("Status Code: " + response.StatusCode);
-    Debug.Write("Response Headers: " + response.Headers);
-    Debug.Write("Response Body: " + response.Data);
+    // Closes the project and releases resources in the service.
+    conClient.Project.CloseProjectWithHttpInfo(projectId);
 }
 catch (ApiException e)
 {
@@ -132,7 +129,138 @@ No authorization required
 #### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
+| **204** | No Content |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **500** | Internal Server Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+<a id="createemptyproject"></a>
+## **CreateEmptyProjectAsync**
+> **ConProject CreateEmptyProjectAsync (ConProjectData conProjectData = null)**
+
+Creates a new empty IdeaCon project with no connections.
+
+#### Extension Methods
+This operation has an avaliable client extension method. Refer to code samples for extension method usage.
+> **CreateEmptyProject(...)**
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **conProjectData** | [**ConProjectData**](ConProjectData.md) | Optional project metadata. The CountryCode field determines the design              code and must be one of ECEN, American, Canada, Australia, RUS, CHN, India or HKG; any other value              of the enum is refused with 422. Defaults to ECEN when omitted or set to None. | [optional]  |
+
+### Return type
+
+[**ConProject**](ConProject.md)
+
+### Example
+
+Note: this example is autogenerated.
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using IdeaStatiCa.ConnectionApi.Api;
+using IdeaStatiCa.ConnectionApi.Client;
+using IdeaStatiCa.ConnectionApi.Model;
+
+namespace Example
+{
+    public class CreateEmptyProjectAsyncExample
+    {
+        public static async Task Main()
+        {
+            string ideaConFile = "testCon.ideaCon";
+            
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            
+            using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
+            {
+                using (var conClient = await clientFactory.CreateApiClient())
+                {
+
+                    
+                    // (Required) Select parameters
+                    var conProjectData = new ConProjectData(); // ConProjectData | Optional project metadata. The CountryCode field determines the design              code and must be one of ECEN, American, Canada, Australia, RUS, CHN, India or HKG; any other value              of the enum is refused with 422. Defaults to ECEN when omitted or set to None. (optional) 
+
+                    try
+                    {
+                        // Creates a new empty IdeaCon project with no connections.
+                        ConProject result = await conClient.Project.CreateEmptyProjectAsync(conProjectData);
+                        Debug.WriteLine(result);
+                    }
+                    catch (ApiException  e)
+                    {
+                        Console.WriteLine("Exception when calling Project.CreateEmptyProjectAsync: " + e.Message);
+                        Console.WriteLine("Status Code: " + e.ErrorCode);
+                        Console.WriteLine(e.StackTrace);
+                    }
+                    finally
+                    {
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+### Code Samples
+
+[!code-csharp[](../examples/CodeSamples/Samples/CreateEmptyProject.cs)]
+
+Looking for a code sample? request some help on our [discussion](https://github.com/idea-statica/ideastatica-public/discussions) page. 
+
+### REST Usage
+
+#### Http Request
+
+All URIs are relative to *http://localhost*
+
+> **POST** /api/5/projects 
+
+#### Using the CreateEmptyProjectWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // Creates a new empty IdeaCon project with no connections.
+    ApiResponse<ConProject> response = conClient.Project.CreateEmptyProjectWithHttpInfo(conProjectData);
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling ProjectApi.CreateEmptyProjectWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+#### Authorization
+
+No authorization required
+
+#### HTTP request headers
+
+ - **Content-Type**: application/json-patch+json, application/json, text/json, application/*+json
+ - **Accept**: application/json
+
+
+#### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **422** | Unprocessable Content |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -140,7 +268,7 @@ No authorization required
 ## **DownloadProjectAsync**
 > **void DownloadProjectAsync (Guid projectId)**
 
-Download the actual ideacon project from the service. It includes alle changes which were made by previous API calls.
+Downloads the current IdeaCon project from the service, including all changes made by previous API calls.
 
 #### Extension Methods
 This operation has an avaliable client extension method. Refer to code samples for extension method usage.
@@ -151,7 +279,7 @@ This operation has an avaliable client extension method. Refer to code samples f
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** | The unique identifier of the opened project in the ConnectionRestApi service |  |
+| **projectId** | **Guid** | The unique identifier of the opened project in the ConnectionRestApi service. |  |
 
 ### Return type
 
@@ -177,7 +305,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -192,7 +320,7 @@ namespace Example
 
                     try
                     {
-                        // Download the actual ideacon project from the service. It includes alle changes which were made by previous API calls.
+                        // Downloads the current IdeaCon project from the service, including all changes made by previous API calls.
                         conClient.Project.DownloadProjectAsync(projectId);
                     }
                     catch (ApiException  e)
@@ -224,7 +352,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/projects/{projectId}/download 
+> **GET** /api/5/projects/{projectId}/download 
 
 #### Using the DownloadProjectWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -232,7 +360,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Download the actual ideacon project from the service. It includes alle changes which were made by previous API calls.
+    // Downloads the current IdeaCon project from the service, including all changes made by previous API calls.
     conClient.Project.DownloadProjectWithHttpInfo(projectId);
 }
 catch (ApiException e)
@@ -250,13 +378,16 @@ No authorization required
 #### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: Not defined
+ - **Accept**: application/octet-stream
 
 
 #### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -264,7 +395,7 @@ No authorization required
 ## **GetActiveProjectsAsync**
 > **List&lt;ConProject&gt; GetActiveProjectsAsync ()**
 
-Get the list of projects in the service which were opened by the client which was connected by M:IdeaStatiCa.ConnectionRestApi.Controllers.ClientController.ConnectClient
+Gets the list of projects in the service that were opened by the client connected via M:IdeaStatiCa.ConnectionRestApi.Controllers.ClientController.ConnectClient.
 
 
 
@@ -294,7 +425,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -306,7 +437,7 @@ namespace Example
 
                     try
                     {
-                        // Get the list of projects in the service which were opened by the client which was connected by M:IdeaStatiCa.ConnectionRestApi.Controllers.ClientController.ConnectClient
+                        // Gets the list of projects in the service that were opened by the client connected via M:IdeaStatiCa.ConnectionRestApi.Controllers.ClientController.ConnectClient.
                         List<ConProject> result = await conClient.Project.GetActiveProjectsAsync();
                         Debug.WriteLine(result);
                     }
@@ -338,7 +469,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/projects 
+> **GET** /api/5/projects 
 
 #### Using the GetActiveProjectsWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -346,7 +477,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Get the list of projects in the service which were opened by the client which was connected by M:IdeaStatiCa.ConnectionRestApi.Controllers.ClientController.ConnectClient
+    // Gets the list of projects in the service that were opened by the client connected via M:IdeaStatiCa.ConnectionRestApi.Controllers.ClientController.ConnectClient.
     ApiResponse<List<ConProject>> response = conClient.Project.GetActiveProjectsWithHttpInfo();
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -374,6 +505,8 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -389,7 +522,7 @@ Get data of the project.
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** | The unique identifier of the requested project |  |
+| **projectId** | **Guid** | The unique identifier of the requested project. |  |
 
 ### Return type
 
@@ -415,7 +548,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -463,7 +596,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/projects/{projectId} 
+> **GET** /api/5/projects/{projectId} 
 
 #### Using the GetProjectDataWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -499,6 +632,9 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -517,7 +653,7 @@ This operation has an avaliable client extension method. Refer to code samples f
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **containerXmlFile** | **System.IO.Stream****System.IO.Stream** | IdeaRS.OpenModel.OpenModelContainer serialized to xml | [optional]  |
+| **containerXmlFile** | **System.IO.Stream****System.IO.Stream** | IdeaRS.OpenModel.OpenModelContainer serialized to xml. | [optional]  |
 | **connectionsToCreate** | [**List&lt;int&gt;**](int.md) |  | [optional]  |
 
 ### Return type
@@ -544,7 +680,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -553,7 +689,7 @@ namespace Example
 
                     
                     // (Required) Select parameters
-                    containerXmlFile = new System.IO.MemoryStream(System.IO.File.ReadAllBytes("/path/to/file.txt"));  // System.IO.Stream | IdeaRS.OpenModel.OpenModelContainer serialized to xml (optional) 
+                    containerXmlFile = new System.IO.MemoryStream(System.IO.File.ReadAllBytes("/path/to/file.txt"));  // System.IO.Stream | IdeaRS.OpenModel.OpenModelContainer serialized to xml. (optional) 
                     var connectionsToCreate = new List<int>(); // List<int> |  (optional) 
 
                     try
@@ -590,7 +726,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/3/projects/import-iom-file 
+> **POST** /api/5/projects/import-iom-file 
 
 #### Using the ImportIOMWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -626,6 +762,9 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **422** | Unprocessable Content |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -633,7 +772,7 @@ No authorization required
 ## **OpenProjectAsync**
 > **ConProject OpenProjectAsync (System.IO.Stream ideaConFile = null)**
 
-Open ideacon project from ideaConFile
+Opens an IdeaCon project from the provided file.
 
 #### Extension Methods
 This operation has an avaliable client extension method. Refer to code samples for extension method usage.
@@ -644,7 +783,7 @@ This operation has an avaliable client extension method. Refer to code samples f
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **ideaConFile** | **System.IO.Stream****System.IO.Stream** | Ideacon file | [optional]  |
+| **ideaConFile** | **System.IO.Stream****System.IO.Stream** | The IdeaCon file to open. | [optional]  |
 
 ### Return type
 
@@ -670,7 +809,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -679,11 +818,11 @@ namespace Example
 
                     
                     // (Required) Select parameters
-                    ideaConFile = new System.IO.MemoryStream(System.IO.File.ReadAllBytes("/path/to/file.txt"));  // System.IO.Stream | Ideacon file (optional) 
+                    ideaConFile = new System.IO.MemoryStream(System.IO.File.ReadAllBytes("/path/to/file.txt"));  // System.IO.Stream | The IdeaCon file to open. (optional) 
 
                     try
                     {
-                        // Open ideacon project from ideaConFile
+                        // Opens an IdeaCon project from the provided file.
                         ConProject result = await conClient.Project.OpenProjectAsync(ideaConFile);
                         Debug.WriteLine(result);
                     }
@@ -715,7 +854,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/3/projects/open 
+> **POST** /api/5/projects/open 
 
 #### Using the OpenProjectWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -723,7 +862,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Open ideacon project from ideaConFile
+    // Opens an IdeaCon project from the provided file.
     ApiResponse<ConProject> response = conClient.Project.OpenProjectWithHttpInfo(ideaConFile);
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -751,6 +890,9 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **422** | Unprocessable Content |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -769,8 +911,8 @@ This operation has an avaliable client extension method. Refer to code samples f
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** | The unique identifier of the opened project in the ConnectionRestApi service to be updated |  |
-| **containerXmlFile** | **System.IO.Stream****System.IO.Stream** | IdeaRS.OpenModel.OpenModelContainer serialized to xml | [optional]  |
+| **projectId** | **Guid** | The unique identifier of the opened project in the ConnectionRestApi service to be updated. |  |
+| **containerXmlFile** | **System.IO.Stream****System.IO.Stream** | IdeaRS.OpenModel.OpenModelContainer serialized to xml. | [optional]  |
 
 ### Return type
 
@@ -796,7 +938,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -808,7 +950,7 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    containerXmlFile = new System.IO.MemoryStream(System.IO.File.ReadAllBytes("/path/to/file.txt"));  // System.IO.Stream | IdeaRS.OpenModel.OpenModelContainer serialized to xml (optional) 
+                    containerXmlFile = new System.IO.MemoryStream(System.IO.File.ReadAllBytes("/path/to/file.txt"));  // System.IO.Stream | IdeaRS.OpenModel.OpenModelContainer serialized to xml. (optional) 
 
                     try
                     {
@@ -845,7 +987,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/3/projects/{projectId}/update-iom-file 
+> **POST** /api/5/projects/{projectId}/update-iom-file 
 
 #### Using the UpdateFromIOMWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -881,6 +1023,10 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **422** | Unprocessable Content |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -888,7 +1034,7 @@ No authorization required
 ## **UpdateProjectDataAsync**
 > **ConProject UpdateProjectDataAsync (Guid projectId, ConProjectData conProjectData = null)**
 
-Updates ConProjectData of project
+Updates ConProjectData of project.
 
 
 
@@ -896,8 +1042,8 @@ Updates ConProjectData of project
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** |  |  |
-| **conProjectData** | [**ConProjectData**](ConProjectData.md) |  | [optional]  |
+| **projectId** | **Guid** | The unique identifier of the opened project in the ConnectionRestApi service. |  |
+| **conProjectData** | [**ConProjectData**](ConProjectData.md) | New project data to apply. The CountryCode field may keep the project&#39;s              current design code or switch it to one of ECEN, American, Canada, Australia, RUS, CHN, India or              HKG; switching to any other value of the enum is refused with 422. None keeps the current code. | [optional]  |
 
 ### Return type
 
@@ -923,7 +1069,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -935,11 +1081,11 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    var conProjectData = new ConProjectData(); // ConProjectData |  (optional) 
+                    var conProjectData = new ConProjectData(); // ConProjectData | New project data to apply. The CountryCode field may keep the project's              current design code or switch it to one of ECEN, American, Canada, Australia, RUS, CHN, India or              HKG; switching to any other value of the enum is refused with 422. None keeps the current code. (optional) 
 
                     try
                     {
-                        // Updates ConProjectData of project
+                        // Updates ConProjectData of project.
                         ConProject result = await conClient.Project.UpdateProjectDataAsync(projectId, conProjectData);
                         Debug.WriteLine(result);
                     }
@@ -972,7 +1118,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **PUT** /api/3/projects/{projectId} 
+> **PUT** /api/5/projects/{projectId} 
 
 #### Using the UpdateProjectDataWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -980,7 +1126,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Updates ConProjectData of project
+    // Updates ConProjectData of project.
     ApiResponse<ConProject> response = conClient.Project.UpdateProjectDataWithHttpInfo(projectId, conProjectData);
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -1000,7 +1146,7 @@ No authorization required
 
 #### HTTP request headers
 
- - **Content-Type**: application/json
+ - **Content-Type**: application/json-patch+json, application/json, text/json, application/*+json
  - **Accept**: application/json
 
 
@@ -1008,6 +1154,10 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **422** | Unprocessable Content |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

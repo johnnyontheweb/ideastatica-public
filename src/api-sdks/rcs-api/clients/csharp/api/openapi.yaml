@@ -133,11 +133,36 @@ paths:
       summary: Get calculated results in XML format
       tags:
       - Calculation
+  /api/1/clients/idea-service-version:
+    get:
+      operationId: GetVersion
+      responses:
+        "200":
+          content:
+            text/plain:
+              schema:
+                type: string
+            application/xml:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+            application/json:
+              schema:
+                type: string
+            text/json:
+              schema:
+                type: string
+          description: OK
+      summary: Get the IdeaStatica version
+      tags:
+      - Client
   /api/1/projects/{projectId}/cross-sections/reinforced-cross-sections:
     get:
       operationId: ReinforcedCrossSections
       parameters:
-      - description: ""
+      - description: Project ID
         explode: false
         in: path
         name: projectId
@@ -158,11 +183,59 @@ paths:
       summary: Get reinforced cross sections
       tags:
       - CrossSection
+    post:
+      operationId: AddReinforcedCrossSection
+      parameters:
+      - description: Project ID
+        explode: false
+        in: path
+        name: projectId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/ReinforcedCrossSectionData'
+          text/xml:
+            schema:
+              $ref: '#/components/schemas/ReinforcedCrossSectionData'
+          application/*+xml:
+            schema:
+              $ref: '#/components/schemas/ReinforcedCrossSectionData'
+          application/json-patch+json:
+            schema:
+              $ref: '#/components/schemas/ReinforcedCrossSectionData'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReinforcedCrossSectionData'
+          text/json:
+            schema:
+              $ref: '#/components/schemas/ReinforcedCrossSectionData'
+          application/*+json:
+            schema:
+              $ref: '#/components/schemas/ReinforcedCrossSectionData'
+        description: "Reinforced cross-section with embedded geometry.\r\n       \
+          \     Materials can be referenced by name (must exist in project) or by\
+          \ ID."
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RcsReinforcedCrossSection'
+          description: OK
+      summary: Add a new reinforced cross-section to the project from embedded geometry
+      tags:
+      - CrossSection
   /api/1/projects/{projectId}/cross-sections/import-reinforced-cross-section:
     post:
       operationId: ImportReinforcedCrossSection
       parameters:
-      - description: ""
+      - description: Project ID
         explode: false
         in: path
         name: projectId
@@ -194,7 +267,7 @@ paths:
           application/*+json:
             schema:
               $ref: '#/components/schemas/RcsReinforcedCrossSectionImportData'
-        description: ""
+        description: Import data containing settings and template
       responses:
         "200":
           content:
@@ -202,7 +275,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/RcsReinforcedCrossSection'
           description: OK
-      summary: Import reinforced cross-section
+      summary: Import reinforced cross-section from template
+      tags:
+      - CrossSection
+  /api/1/projects/{projectId}/cross-sections/reinforced-cross-sections/{reinforcedCssSectionId}:
+    get:
+      operationId: GetReinforcedCrossSectionData
+      parameters:
+      - description: Project ID
+        explode: false
+        in: path
+        name: projectId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      - description: Reinforced cross-section ID
+        explode: false
+        in: path
+        name: reinforcedCssSectionId
+        required: true
+        schema:
+          format: int32
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReinforcedCrossSection'
+          description: OK
+      summary: Get reinforced cross-section with full geometry (IOM format)
       tags:
       - CrossSection
   /api/1/projects/{projectId}/design-members:
@@ -317,6 +422,181 @@ paths:
       summary: Set section loading
       tags:
       - InternalForces
+  /api/1/projects/{projectId}/materials:
+    get:
+      operationId: GetAllMaterials
+      parameters:
+      - description: Project ID
+        explode: false
+        in: path
+        name: projectId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items: {}
+                type: array
+          description: OK
+      summary: Get materials from the project. Use specific path to filter by material
+        type.
+      tags:
+      - Material
+  /api/1/projects/{projectId}/materials/concrete:
+    get:
+      operationId: GetConcreteMaterials
+      parameters:
+      - description: Project ID
+        explode: false
+        in: path
+        name: projectId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items: {}
+                type: array
+          description: OK
+      summary: Get materials from the project. Use specific path to filter by material
+        type.
+      tags:
+      - Material
+    post:
+      operationId: AddConcreteMaterial
+      parameters:
+      - description: Project ID
+        explode: false
+        in: path
+        name: projectId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RcsMprlElement'
+        description: Material data to add (MPRL name)
+      responses:
+        "200":
+          description: OK
+      summary: Add a new material to the project. The material type is determined
+        by the endpoint path.
+      tags:
+      - Material
+  /api/1/projects/{projectId}/materials/reinforcement:
+    get:
+      operationId: GetReinforcementMaterials
+      parameters:
+      - description: Project ID
+        explode: false
+        in: path
+        name: projectId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items: {}
+                type: array
+          description: OK
+      summary: Get materials from the project. Use specific path to filter by material
+        type.
+      tags:
+      - Material
+    post:
+      operationId: AddReinforcementMaterial
+      parameters:
+      - description: Project ID
+        explode: false
+        in: path
+        name: projectId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RcsMprlElement'
+        description: Material data to add (MPRL name)
+      responses:
+        "200":
+          description: OK
+      summary: Add a new material to the project. The material type is determined
+        by the endpoint path.
+      tags:
+      - Material
+  /api/1/projects/{projectId}/materials/prestress:
+    get:
+      operationId: GetPrestressMaterials
+      parameters:
+      - description: Project ID
+        explode: false
+        in: path
+        name: projectId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items: {}
+                type: array
+          description: OK
+      summary: Get materials from the project. Use specific path to filter by material
+        type.
+      tags:
+      - Material
+    post:
+      operationId: AddPrestressMaterial
+      parameters:
+      - description: Project ID
+        explode: false
+        in: path
+        name: projectId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RcsMprlElement'
+        description: Material data to add (MPRL name)
+      responses:
+        "200":
+          description: OK
+      summary: Add a new material to the project. The material type is determined
+        by the endpoint path.
+      tags:
+      - Material
   /api/1/projects/open-project:
     post:
       operationId: OpenProject
@@ -594,7 +874,6 @@ paths:
 components:
   schemas:
     CalculationType:
-      description: Calculation type
       enum:
       - notDefined
       - capacity
@@ -644,8 +923,6 @@ components:
       - longTermLossesCoefficient
       type: string
     CheckResult:
-      description: The number in enum value description means the priority for extreme
-        check evaluation.
       enum:
       - failed
       - passed
@@ -656,7 +933,6 @@ components:
       - checkIsNotNecesssary
       type: string
     CheckResultType:
-      description: Check result type
       enum:
       - capacity
       - response
@@ -672,7 +948,6 @@ components:
       type: string
     ConcreteCheckResult:
       additionalProperties: false
-      description: Concrete Check results
       example:
         checkResults:
         - result: failed
@@ -682,7 +957,7 @@ components:
             guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           - severity: info
             guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          internalFores:
+          internalForces:
             qy: 5.962133916683182
             qz: 5.637376656633329
             mx: 2.3021358869347655
@@ -710,7 +985,7 @@ components:
             guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           - severity: info
             guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-          internalFores:
+          internalForces:
             qy: 5.962133916683182
             qz: 5.637376656633329
             mx: 2.3021358869347655
@@ -736,7 +1011,6 @@ components:
         resultType:
           $ref: '#/components/schemas/CheckResultType'
         checkResults:
-          description: All results - first is extreme
           items:
             $ref: '#/components/schemas/ConcreteCheckResultBase'
           nullable: true
@@ -744,7 +1018,6 @@ components:
       type: object
     ConcreteCheckResultBase:
       additionalProperties: false
-      description: Concrete result base class
       example:
         result: failed
         limitCheckValue: 1.2315135367772556
@@ -753,7 +1026,7 @@ components:
           guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         - severity: info
           guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-        internalFores:
+        internalForces:
           qy: 5.962133916683182
           qz: 5.637376656633329
           mx: 2.3021358869347655
@@ -775,10 +1048,9 @@ components:
         checkValue: 7.386281948385884
         check: notDefined
       properties:
-        internalFores:
+        internalForces:
           $ref: '#/components/schemas/ResultOfInternalForces'
         nonConformities:
-          description: Returns nonconformity in section
           items:
             $ref: '#/components/schemas/NonConformity'
           nullable: true
@@ -786,11 +1058,9 @@ components:
         result:
           $ref: '#/components/schemas/CheckResult'
         checkValue:
-          description: "calculated limited value, calculated as strain to limit strain"
           format: double
           type: number
         limitCheckValue:
-          description: limit check value for result check
           format: double
           type: number
         check:
@@ -798,7 +1068,6 @@ components:
       type: object
     ConcreteCheckResultOverall:
       additionalProperties: false
-      description: Concrete check result
       example:
         checks:
         - result: failed
@@ -809,7 +1078,6 @@ components:
           resultType: capacity
       properties:
         checks:
-          description: All check by the type
           items:
             $ref: '#/components/schemas/ConcreteCheckResultOverallItem'
           nullable: true
@@ -817,7 +1085,6 @@ components:
       type: object
     ConcreteCheckResultOverallItem:
       additionalProperties: false
-      description: Overal check item
       example:
         result: failed
         checkValue: 6.027456183070403
@@ -828,13 +1095,11 @@ components:
         result:
           $ref: '#/components/schemas/CheckResult'
         checkValue:
-          description: "calculated limited value, calculated as strain to limit strain"
           format: double
           type: number
       type: object
     ConcreteCheckResults:
       additionalProperties: false
-      description: Concrete Check results
       example:
         checkResults:
         - checkResults:
@@ -845,7 +1110,7 @@ components:
               guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             - severity: info
               guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            internalFores:
+            internalForces:
               qy: 5.962133916683182
               qz: 5.637376656633329
               mx: 2.3021358869347655
@@ -873,7 +1138,7 @@ components:
               guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             - severity: info
               guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            internalFores:
+            internalForces:
               qy: 5.962133916683182
               qz: 5.637376656633329
               mx: 2.3021358869347655
@@ -903,7 +1168,7 @@ components:
               guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             - severity: info
               guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            internalFores:
+            internalForces:
               qy: 5.962133916683182
               qz: 5.637376656633329
               mx: 2.3021358869347655
@@ -931,7 +1196,7 @@ components:
               guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
             - severity: info
               guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-            internalFores:
+            internalForces:
               qy: 5.962133916683182
               qz: 5.637376656633329
               mx: 2.3021358869347655
@@ -963,7 +1228,6 @@ components:
             resultType: capacity
       properties:
         checkResults:
-          description: All results
           items:
             $ref: '#/components/schemas/ConcreteCheckResult'
           nullable: true
@@ -971,9 +1235,17 @@ components:
         overall:
           $ref: '#/components/schemas/ConcreteCheckResultOverall'
       type: object
+    FatigueTypeOfPrestressingSteel:
+      enum:
+      - postTensioningSingleStrandsInPlasticDucts
+      - postTensioningStraightTendonsOrCurvedTendonsInPlasticDucts
+      - postTensioningCurvedTendonsInSteelDucts
+      - postTensioningSplicingDevices
+      - preTensioning
+      - externalTendon
+      type: string
     Loading:
       additionalProperties: false
-      description: Loading identification
       example:
         loadingType: loadCase
         id: 3
@@ -981,26 +1253,27 @@ components:
         loadingType:
           $ref: '#/components/schemas/LoadingType'
         id:
-          description: Id of loading
           format: int32
           type: integer
       type: object
     LoadingType:
-      description: Type of loading
       enum:
       - loadCase
       - combination
       - resultClass
       type: string
+    MaterialDuct:
+      enum:
+      - metal
+      - plastic
+      type: string
     NonConformity:
       additionalProperties: false
-      description: Non-conformity
       example:
         severity: info
         guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
       properties:
         guid:
-          description: Description of the nonconformity
           format: uuid
           type: string
         severity:
@@ -1008,31 +1281,71 @@ components:
       type: object
     NonConformityIssue:
       additionalProperties: false
-      description: Non-conformity issue
       example:
         severity: null
         guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         description: description
       properties:
         guid:
-          description: Description of the nonconformity
           format: uuid
           type: string
         description:
-          description: Description of the nonconformity
           nullable: true
           type: string
         severity:
           $ref: '#/components/schemas/NonConformitySeverity'
       type: object
     NonConformitySeverity:
-      description: Nonconformity severities
       enum:
       - info
       - warning
       - error
       - terminatedError
       type: string
+    OpenElementId:
+      additionalProperties: false
+      example:
+        id: 6
+      properties:
+        id:
+          format: int32
+          type: integer
+      type: object
+    Point2D:
+      additionalProperties: false
+      example:
+        x: 1.4658129805029452
+        "y": 5.962133916683182
+      properties:
+        x:
+          format: double
+          type: number
+        "y":
+          format: double
+          type: number
+      type: object
+    PolyLine2D:
+      additionalProperties: false
+      example:
+        startPoint:
+          x: 1.4658129805029452
+          "y": 5.962133916683182
+        segments:
+        - endPoint:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+        - endPoint:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+      properties:
+        startPoint:
+          $ref: '#/components/schemas/Point2D'
+        segments:
+          items:
+            $ref: '#/components/schemas/Segment2D'
+          nullable: true
+          type: array
+      type: object
     RcsCalculationParameters:
       additionalProperties: false
       example:
@@ -1056,6 +1369,152 @@ components:
         id:
           format: int32
           type: integer
+        name:
+          nullable: true
+          type: string
+      type: object
+    RcsCrossSectionData:
+      additionalProperties: false
+      example:
+        components:
+        - phase: 6
+          materialName: materialName
+          geometry:
+            outline:
+              startPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+              segments:
+              - endPoint:
+                  x: 1.4658129805029452
+                  "y": 5.962133916683182
+              - endPoint:
+                  x: 1.4658129805029452
+                  "y": 5.962133916683182
+            openings:
+            - startPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+              segments:
+              - endPoint:
+                  x: 1.4658129805029452
+                  "y": 5.962133916683182
+              - endPoint:
+                  x: 1.4658129805029452
+                  "y": 5.962133916683182
+            - startPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+              segments:
+              - endPoint:
+                  x: 1.4658129805029452
+                  "y": 5.962133916683182
+              - endPoint:
+                  x: 1.4658129805029452
+                  "y": 5.962133916683182
+        - phase: 6
+          materialName: materialName
+          geometry:
+            outline:
+              startPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+              segments:
+              - endPoint:
+                  x: 1.4658129805029452
+                  "y": 5.962133916683182
+              - endPoint:
+                  x: 1.4658129805029452
+                  "y": 5.962133916683182
+            openings:
+            - startPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+              segments:
+              - endPoint:
+                  x: 1.4658129805029452
+                  "y": 5.962133916683182
+              - endPoint:
+                  x: 1.4658129805029452
+                  "y": 5.962133916683182
+            - startPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+              segments:
+              - endPoint:
+                  x: 1.4658129805029452
+                  "y": 5.962133916683182
+              - endPoint:
+                  x: 1.4658129805029452
+                  "y": 5.962133916683182
+        name: name
+        crossSectionRotation: 0.8008281904610115
+      properties:
+        name:
+          nullable: true
+          type: string
+        crossSectionRotation:
+          format: double
+          type: number
+        components:
+          items:
+            $ref: '#/components/schemas/RcsCssComponentData'
+          nullable: true
+          type: array
+      type: object
+    RcsCssComponentData:
+      additionalProperties: false
+      example:
+        phase: 6
+        materialName: materialName
+        geometry:
+          outline:
+            startPoint:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+            segments:
+            - endPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+            - endPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+          openings:
+          - startPoint:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+            segments:
+            - endPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+            - endPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+          - startPoint:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+            segments:
+            - endPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+            - endPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+      properties:
+        materialName:
+          nullable: true
+          type: string
+        phase:
+          format: int32
+          type: integer
+        geometry:
+          $ref: '#/components/schemas/Region2D'
+      type: object
+    RcsMprlElement:
+      additionalProperties: false
+      example:
+        name: name
+      properties:
         name:
           nullable: true
           type: string
@@ -1158,6 +1617,24 @@ components:
           type: string
         fireResistanceCheck:
           type: boolean
+      type: object
+    RcsReinforcedBarData:
+      additionalProperties: false
+      example:
+        materialName: materialName
+        diameter: 5.637376656633329
+        point:
+          x: 1.4658129805029452
+          "y": 5.962133916683182
+      properties:
+        diameter:
+          format: double
+          type: number
+        point:
+          $ref: '#/components/schemas/Point2D'
+        materialName:
+          nullable: true
+          type: string
       type: object
     RcsReinforcedCrossSection:
       additionalProperties: false
@@ -1273,7 +1750,7 @@ components:
                   guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
                 - severity: info
                   guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-                internalFores:
+                internalForces:
                   qy: 5.962133916683182
                   qz: 5.637376656633329
                   mx: 2.3021358869347655
@@ -1301,7 +1778,7 @@ components:
                   guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
                 - severity: info
                   guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-                internalFores:
+                internalForces:
                   qy: 5.962133916683182
                   qz: 5.637376656633329
                   mx: 2.3021358869347655
@@ -1331,7 +1808,7 @@ components:
                   guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
                 - severity: info
                   guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-                internalFores:
+                internalForces:
                   qy: 5.962133916683182
                   qz: 5.637376656633329
                   mx: 2.3021358869347655
@@ -1359,7 +1836,7 @@ components:
                   guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
                 - severity: info
                   guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-                internalFores:
+                internalForces:
                   qy: 5.962133916683182
                   qz: 5.637376656633329
                   mx: 2.3021358869347655
@@ -1398,7 +1875,7 @@ components:
                   guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
                 - severity: info
                   guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-                internalFores:
+                internalForces:
                   qy: 5.962133916683182
                   qz: 5.637376656633329
                   mx: 2.3021358869347655
@@ -1426,7 +1903,7 @@ components:
                   guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
                 - severity: info
                   guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-                internalFores:
+                internalForces:
                   qy: 5.962133916683182
                   qz: 5.637376656633329
                   mx: 2.3021358869347655
@@ -1456,7 +1933,7 @@ components:
                   guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
                 - severity: info
                   guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-                internalFores:
+                internalForces:
                   qy: 5.962133916683182
                   qz: 5.637376656633329
                   mx: 2.3021358869347655
@@ -1484,7 +1961,7 @@ components:
                   guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
                 - severity: info
                   guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-                internalFores:
+                internalForces:
                   qy: 5.962133916683182
                   qz: 5.637376656633329
                   mx: 2.3021358869347655
@@ -1571,9 +2048,543 @@ components:
         value:
           nullable: true
       type: object
+    RcsStirrupsData:
+      additionalProperties: false
+      example:
+        shearCheck: true
+        materialName: materialName
+        diameterOfMandrel: 7.061401241503109
+        torsionCheck: true
+        diameter: 2.3021358869347655
+        isClosed: true
+        distance: 9.301444243932576
+        geometry:
+          startPoint:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+          segments:
+          - endPoint:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+          - endPoint:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+      properties:
+        diameter:
+          format: double
+          type: number
+        materialName:
+          nullable: true
+          type: string
+        diameterOfMandrel:
+          format: double
+          type: number
+        isClosed:
+          type: boolean
+        shearCheck:
+          type: boolean
+        torsionCheck:
+          type: boolean
+        distance:
+          format: double
+          type: number
+        geometry:
+          $ref: '#/components/schemas/PolyLine2D'
+      type: object
+    RcsTendonBarData:
+      additionalProperties: false
+      example:
+        prestressingOrder: 2
+        materialName: materialName
+        tendonDuct:
+          diameter: 4.145608029883936
+          isDebondingTube: true
+          materialDuct: metal
+          point:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+        numStrandsInTendon: 3
+        point:
+          x: 1.4658129805029452
+          "y": 5.962133916683182
+      properties:
+        point:
+          $ref: '#/components/schemas/Point2D'
+        materialName:
+          nullable: true
+          type: string
+        numStrandsInTendon:
+          format: int32
+          type: integer
+        prestressingOrder:
+          format: int32
+          type: integer
+        tendonDuct:
+          $ref: '#/components/schemas/RcsTendonDuctData'
+      type: object
+    RcsTendonDuctData:
+      additionalProperties: false
+      example:
+        diameter: 4.145608029883936
+        isDebondingTube: true
+        materialDuct: metal
+        point:
+          x: 1.4658129805029452
+          "y": 5.962133916683182
+      properties:
+        point:
+          $ref: '#/components/schemas/Point2D'
+        diameter:
+          format: double
+          type: number
+        isDebondingTube:
+          type: boolean
+        materialDuct:
+          $ref: '#/components/schemas/MaterialDuct'
+      type: object
+    ReferenceElement:
+      additionalProperties: false
+      example:
+        typeName: typeName
+        id: 0
+        element:
+          id: 6
+      properties:
+        typeName:
+          nullable: true
+          type: string
+        id:
+          format: int32
+          type: integer
+        element:
+          $ref: '#/components/schemas/OpenElementId'
+      type: object
+    Region2D:
+      additionalProperties: false
+      example:
+        outline:
+          startPoint:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+          segments:
+          - endPoint:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+          - endPoint:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+        openings:
+        - startPoint:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+          segments:
+          - endPoint:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+          - endPoint:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+        - startPoint:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+          segments:
+          - endPoint:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+          - endPoint:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+      properties:
+        outline:
+          $ref: '#/components/schemas/PolyLine2D'
+        openings:
+          items:
+            $ref: '#/components/schemas/PolyLine2D'
+          nullable: true
+          type: array
+      type: object
+    ReinforcedBar:
+      additionalProperties: false
+      example:
+        diameter: 1.4658129805029452
+        material:
+          typeName: typeName
+          id: 0
+          element:
+            id: 6
+        point:
+          x: 1.4658129805029452
+          "y": 5.962133916683182
+      properties:
+        point:
+          $ref: '#/components/schemas/Point2D'
+        diameter:
+          format: double
+          type: number
+        material:
+          $ref: '#/components/schemas/ReferenceElement'
+      type: object
+    ReinforcedCrossSection:
+      additionalProperties: false
+      example:
+        stirrups:
+        - shearCheck: true
+          diameterOfMandrel: 2.3021358869347655
+          torsionCheck: true
+          diameter: 5.962133916683182
+          material:
+            typeName: typeName
+            id: 0
+            element:
+              id: 6
+          isClosed: true
+          distance: 7.061401241503109
+          geometry:
+            startPoint:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+            segments:
+            - endPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+            - endPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+          anchorageLenght: 5.637376656633329
+        - shearCheck: true
+          diameterOfMandrel: 2.3021358869347655
+          torsionCheck: true
+          diameter: 5.962133916683182
+          material:
+            typeName: typeName
+            id: 0
+            element:
+              id: 6
+          isClosed: true
+          distance: 7.061401241503109
+          geometry:
+            startPoint:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+            segments:
+            - endPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+            - endPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+          anchorageLenght: 5.637376656633329
+        name: name
+        tendonBars:
+        - prestressingOrder: 3
+          phase: 4
+          material:
+            typeName: typeName
+            id: 0
+            element:
+              id: 6
+          tendonType: posttensioned
+          tendonDuct:
+            isDebondingTube: true
+            diameter: 1.2315135367772556
+            materialDuct: metal
+            id: 7
+            point:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+          prestressReinforcementType: postTensioningSingleStrandsInPlasticDucts
+          numStrandsInTendon: 2
+          id: 9
+          point:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+        - prestressingOrder: 3
+          phase: 4
+          material:
+            typeName: typeName
+            id: 0
+            element:
+              id: 6
+          tendonType: posttensioned
+          tendonDuct:
+            isDebondingTube: true
+            diameter: 1.2315135367772556
+            materialDuct: metal
+            id: 7
+            point:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+          prestressReinforcementType: postTensioningSingleStrandsInPlasticDucts
+          numStrandsInTendon: 2
+          id: 9
+          point:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+        crossSection:
+          typeName: typeName
+          id: 0
+          element:
+            id: 6
+        id: 1
+        bars:
+        - diameter: 1.4658129805029452
+          material:
+            typeName: typeName
+            id: 0
+            element:
+              id: 6
+          point:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+        - diameter: 1.4658129805029452
+          material:
+            typeName: typeName
+            id: 0
+            element:
+              id: 6
+          point:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+        tendonDucts:
+        - isDebondingTube: true
+          diameter: 1.2315135367772556
+          materialDuct: metal
+          id: 7
+          point:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+        - isDebondingTube: true
+          diameter: 1.2315135367772556
+          materialDuct: metal
+          id: 7
+          point:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+      properties:
+        name:
+          nullable: true
+          type: string
+        crossSection:
+          $ref: '#/components/schemas/ReferenceElement'
+        bars:
+          items:
+            $ref: '#/components/schemas/ReinforcedBar'
+          nullable: true
+          type: array
+        stirrups:
+          items:
+            $ref: '#/components/schemas/Stirrup'
+          nullable: true
+          type: array
+        tendonBars:
+          items:
+            $ref: '#/components/schemas/TendonBar'
+          nullable: true
+          type: array
+        tendonDucts:
+          items:
+            $ref: '#/components/schemas/TendonDuct'
+          nullable: true
+          type: array
+        id:
+          format: int32
+          type: integer
+      type: object
+    ReinforcedCrossSectionData:
+      additionalProperties: false
+      example:
+        stirrups:
+        - shearCheck: true
+          materialName: materialName
+          diameterOfMandrel: 7.061401241503109
+          torsionCheck: true
+          diameter: 2.3021358869347655
+          isClosed: true
+          distance: 9.301444243932576
+          geometry:
+            startPoint:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+            segments:
+            - endPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+            - endPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+        - shearCheck: true
+          materialName: materialName
+          diameterOfMandrel: 7.061401241503109
+          torsionCheck: true
+          diameter: 2.3021358869347655
+          isClosed: true
+          distance: 9.301444243932576
+          geometry:
+            startPoint:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+            segments:
+            - endPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+            - endPoint:
+                x: 1.4658129805029452
+                "y": 5.962133916683182
+        name: name
+        tendonBars:
+        - prestressingOrder: 2
+          materialName: materialName
+          tendonDuct:
+            diameter: 4.145608029883936
+            isDebondingTube: true
+            materialDuct: metal
+            point:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+          numStrandsInTendon: 3
+          point:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+        - prestressingOrder: 2
+          materialName: materialName
+          tendonDuct:
+            diameter: 4.145608029883936
+            isDebondingTube: true
+            materialDuct: metal
+            point:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+          numStrandsInTendon: 3
+          point:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+        crossSection:
+          components:
+          - phase: 6
+            materialName: materialName
+            geometry:
+              outline:
+                startPoint:
+                  x: 1.4658129805029452
+                  "y": 5.962133916683182
+                segments:
+                - endPoint:
+                    x: 1.4658129805029452
+                    "y": 5.962133916683182
+                - endPoint:
+                    x: 1.4658129805029452
+                    "y": 5.962133916683182
+              openings:
+              - startPoint:
+                  x: 1.4658129805029452
+                  "y": 5.962133916683182
+                segments:
+                - endPoint:
+                    x: 1.4658129805029452
+                    "y": 5.962133916683182
+                - endPoint:
+                    x: 1.4658129805029452
+                    "y": 5.962133916683182
+              - startPoint:
+                  x: 1.4658129805029452
+                  "y": 5.962133916683182
+                segments:
+                - endPoint:
+                    x: 1.4658129805029452
+                    "y": 5.962133916683182
+                - endPoint:
+                    x: 1.4658129805029452
+                    "y": 5.962133916683182
+          - phase: 6
+            materialName: materialName
+            geometry:
+              outline:
+                startPoint:
+                  x: 1.4658129805029452
+                  "y": 5.962133916683182
+                segments:
+                - endPoint:
+                    x: 1.4658129805029452
+                    "y": 5.962133916683182
+                - endPoint:
+                    x: 1.4658129805029452
+                    "y": 5.962133916683182
+              openings:
+              - startPoint:
+                  x: 1.4658129805029452
+                  "y": 5.962133916683182
+                segments:
+                - endPoint:
+                    x: 1.4658129805029452
+                    "y": 5.962133916683182
+                - endPoint:
+                    x: 1.4658129805029452
+                    "y": 5.962133916683182
+              - startPoint:
+                  x: 1.4658129805029452
+                  "y": 5.962133916683182
+                segments:
+                - endPoint:
+                    x: 1.4658129805029452
+                    "y": 5.962133916683182
+                - endPoint:
+                    x: 1.4658129805029452
+                    "y": 5.962133916683182
+          name: name
+          crossSectionRotation: 0.8008281904610115
+        bars:
+        - materialName: materialName
+          diameter: 5.637376656633329
+          point:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+        - materialName: materialName
+          diameter: 5.637376656633329
+          point:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+        tendonDucts:
+        - diameter: 4.145608029883936
+          isDebondingTube: true
+          materialDuct: metal
+          point:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+        - diameter: 4.145608029883936
+          isDebondingTube: true
+          materialDuct: metal
+          point:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+      properties:
+        name:
+          nullable: true
+          type: string
+        crossSection:
+          $ref: '#/components/schemas/RcsCrossSectionData'
+        bars:
+          items:
+            $ref: '#/components/schemas/RcsReinforcedBarData'
+          nullable: true
+          type: array
+        stirrups:
+          items:
+            $ref: '#/components/schemas/RcsStirrupsData'
+          nullable: true
+          type: array
+        tendonBars:
+          items:
+            $ref: '#/components/schemas/RcsTendonBarData'
+          nullable: true
+          type: array
+        tendonDucts:
+          items:
+            $ref: '#/components/schemas/RcsTendonDuctData'
+          nullable: true
+          type: array
+      type: object
     ResultOfInternalForces:
       additionalProperties: false
-      description: Result of internal forces in the one position
       example:
         qy: 5.962133916683182
         qz: 5.637376656633329
@@ -1595,27 +2606,21 @@ components:
         "n": 1.4658129805029452
       properties:
         "n":
-          description: Normal force
           format: double
           type: number
         qy:
-          description: Shear force in y dirrection
           format: double
           type: number
         qz:
-          description: Shear force in z dirrection
           format: double
           type: number
         mx:
-          description: Bending moment around x-axis
           format: double
           type: number
         my:
-          description: Bending moment around y-axis
           format: double
           type: number
         mz:
-          description: Bending moment around z-axis
           format: double
           type: number
         loading:
@@ -1623,7 +2628,6 @@ components:
       type: object
     ResultOfLoading:
       additionalProperties: false
-      description: Result Of Loading
       example:
         loadingType: null
         id: 4
@@ -1638,7 +2642,6 @@ components:
             id: 3
       properties:
         items:
-          description: Items od loading
           items:
             $ref: '#/components/schemas/ResultOfLoadingItem'
           nullable: true
@@ -1646,13 +2649,11 @@ components:
         loadingType:
           $ref: '#/components/schemas/LoadingType'
         id:
-          description: Id of loading
           format: int32
           type: integer
       type: object
     ResultOfLoadingItem:
       additionalProperties: false
-      description: Item of Result of Loading
       example:
         coefficient: 2.027123023002322
         loading:
@@ -1662,13 +2663,11 @@ components:
         loading:
           $ref: '#/components/schemas/Loading'
         coefficient:
-          description: Coefficient of loading
           format: double
           type: number
       type: object
     SectionConcreteCheckResult:
       additionalProperties: false
-      description: ection concrete result
       example:
         extremeResults:
         - checkResults:
@@ -1680,7 +2679,7 @@ components:
                 guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
               - severity: info
                 guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-              internalFores:
+              internalForces:
                 qy: 5.962133916683182
                 qz: 5.637376656633329
                 mx: 2.3021358869347655
@@ -1708,7 +2707,7 @@ components:
                 guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
               - severity: info
                 guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-              internalFores:
+              internalForces:
                 qy: 5.962133916683182
                 qz: 5.637376656633329
                 mx: 2.3021358869347655
@@ -1738,7 +2737,7 @@ components:
                 guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
               - severity: info
                 guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-              internalFores:
+              internalForces:
                 qy: 5.962133916683182
                 qz: 5.637376656633329
                 mx: 2.3021358869347655
@@ -1766,7 +2765,7 @@ components:
                 guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
               - severity: info
                 guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-              internalFores:
+              internalForces:
                 qy: 5.962133916683182
                 qz: 5.637376656633329
                 mx: 2.3021358869347655
@@ -1805,7 +2804,7 @@ components:
                 guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
               - severity: info
                 guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-              internalFores:
+              internalForces:
                 qy: 5.962133916683182
                 qz: 5.637376656633329
                 mx: 2.3021358869347655
@@ -1833,7 +2832,7 @@ components:
                 guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
               - severity: info
                 guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-              internalFores:
+              internalForces:
                 qy: 5.962133916683182
                 qz: 5.637376656633329
                 mx: 2.3021358869347655
@@ -1863,7 +2862,7 @@ components:
                 guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
               - severity: info
                 guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-              internalFores:
+              internalForces:
                 qy: 5.962133916683182
                 qz: 5.637376656633329
                 mx: 2.3021358869347655
@@ -1891,7 +2890,7 @@ components:
                 guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
               - severity: info
                 guid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
-              internalFores:
+              internalForces:
                 qy: 5.962133916683182
                 qz: 5.637376656633329
                 mx: 2.3021358869347655
@@ -1924,15 +2923,151 @@ components:
         sectionId: 6
       properties:
         sectionId:
-          description: Id Of section
           format: int32
           type: integer
         extremeResults:
-          description: Extreme results
           items:
             $ref: '#/components/schemas/ConcreteCheckResults'
           nullable: true
           type: array
+      type: object
+    Segment2D:
+      additionalProperties: false
+      example:
+        endPoint:
+          x: 1.4658129805029452
+          "y": 5.962133916683182
+      properties:
+        endPoint:
+          $ref: '#/components/schemas/Point2D'
+      type: object
+    Stirrup:
+      additionalProperties: false
+      example:
+        shearCheck: true
+        diameterOfMandrel: 2.3021358869347655
+        torsionCheck: true
+        diameter: 5.962133916683182
+        material:
+          typeName: typeName
+          id: 0
+          element:
+            id: 6
+        isClosed: true
+        distance: 7.061401241503109
+        geometry:
+          startPoint:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+          segments:
+          - endPoint:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+          - endPoint:
+              x: 1.4658129805029452
+              "y": 5.962133916683182
+        anchorageLenght: 5.637376656633329
+      properties:
+        geometry:
+          $ref: '#/components/schemas/PolyLine2D'
+        diameter:
+          format: double
+          type: number
+        material:
+          $ref: '#/components/schemas/ReferenceElement'
+        anchorageLenght:
+          format: double
+          type: number
+        diameterOfMandrel:
+          format: double
+          type: number
+        isClosed:
+          type: boolean
+        distance:
+          format: double
+          type: number
+        shearCheck:
+          type: boolean
+        torsionCheck:
+          type: boolean
+      type: object
+    TendonBar:
+      additionalProperties: false
+      example:
+        prestressingOrder: 3
+        phase: 4
+        material:
+          typeName: typeName
+          id: 0
+          element:
+            id: 6
+        tendonType: posttensioned
+        tendonDuct:
+          isDebondingTube: true
+          diameter: 1.2315135367772556
+          materialDuct: metal
+          id: 7
+          point:
+            x: 1.4658129805029452
+            "y": 5.962133916683182
+        prestressReinforcementType: postTensioningSingleStrandsInPlasticDucts
+        numStrandsInTendon: 2
+        id: 9
+        point:
+          x: 1.4658129805029452
+          "y": 5.962133916683182
+      properties:
+        id:
+          format: int32
+          type: integer
+        tendonType:
+          $ref: '#/components/schemas/TendonBarType'
+        point:
+          $ref: '#/components/schemas/Point2D'
+        material:
+          $ref: '#/components/schemas/ReferenceElement'
+        prestressingOrder:
+          format: int32
+          type: integer
+        numStrandsInTendon:
+          format: int32
+          type: integer
+        prestressReinforcementType:
+          $ref: '#/components/schemas/FatigueTypeOfPrestressingSteel'
+        phase:
+          format: int32
+          type: integer
+        tendonDuct:
+          $ref: '#/components/schemas/TendonDuct'
+      type: object
+    TendonBarType:
+      enum:
+      - posttensioned
+      - pretensioned
+      type: string
+    TendonDuct:
+      additionalProperties: false
+      example:
+        isDebondingTube: true
+        diameter: 1.2315135367772556
+        materialDuct: metal
+        id: 7
+        point:
+          x: 1.4658129805029452
+          "y": 5.962133916683182
+      properties:
+        id:
+          format: int32
+          type: integer
+        point:
+          $ref: '#/components/schemas/Point2D'
+        materialDuct:
+          $ref: '#/components/schemas/MaterialDuct'
+        isDebondingTube:
+          type: boolean
+        diameter:
+          format: double
+          type: number
       type: object
     OpenProject_request:
       properties:

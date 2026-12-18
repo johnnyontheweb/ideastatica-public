@@ -3,15 +3,17 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
-    <Configurations>Release_IdeaStatiCa_Internal;Debug_IdeaStatiCa_Internal;Debug;Release</Configurations>
+    <Configurations>Debug;Release;Debug_IdeaStatiCa_Internal;Release_IdeaStatiCa_Internal</Configurations>
     <PackageTags>IdeaStatiCa;BIM;C#;FEA;IOM;IdeaOpenModel</PackageTags>
+    <Platforms>AnyCPU;x64</Platforms>
   </PropertyGroup>
-  
+
   <ItemGroup>
     <PackageReference Include="MathNet.Numerics" />
     <PackageReference Include="MathNet.Spatial" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" />
     <PackageReference Include="Newtonsoft.Json" />
-    <PackageReference Include="System.Net.Http" />
+    <PackageReference Include="System.Text.Json" />
     <PackageReference Include="System.Text.RegularExpressions" />
   </ItemGroup>
 
@@ -20,5 +22,5 @@
     <ProjectReference Include="..\IdeaStatiCa.BimApi\IdeaStatiCa.BimApi.csproj" />
     <ProjectReference Include="..\IdeaStatiCa.Plugin\IdeaStatiCa.Plugin.csproj" />
   </ItemGroup>
-  
+
 </Project>

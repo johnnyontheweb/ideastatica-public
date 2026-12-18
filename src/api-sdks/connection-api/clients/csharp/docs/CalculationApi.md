@@ -2,15 +2,17 @@
 
 | Method  | Description |
 |--------|-------------|
-| [**CalculateAsync**](CalculationApi.md#calculateasync) | Run CBFEM caluclation and return the summary of the results |
-| [**GetRawJsonResultsAsync**](CalculationApi.md#getrawjsonresultsasync) | Get json string which represents raw CBFEM results (an instance of CheckResultsData) |
-| [**GetResultsAsync**](CalculationApi.md#getresultsasync) | Get detailed results of the CBFEM analysis |
+| [**CalculateAsync**](CalculationApi.md#calculateasync) | Runs CBFEM calculation and returns the summary of the results. |
+| [**CalculateConnectionAsync**](CalculationApi.md#calculateconnectionasync) | Runs CBFEM calculation of a single connection and returns the summary of the results. |
+| [**GetConnectionRawJsonResultsAsync**](CalculationApi.md#getconnectionrawjsonresultsasync) | Runs CBFEM calculation of a single connection and gets a JSON string which represents its raw  CBFEM results (an instance of CheckResultsData). |
+| [**GetRawJsonResultsAsync**](CalculationApi.md#getrawjsonresultsasync) | Gets JSON string which represents raw CBFEM results (an instance of CheckResultsData). |
+| [**GetResultsAsync**](CalculationApi.md#getresultsasync) | Gets detailed results of the CBFEM analysis. |
 
 <a id="calculate"></a>
 ## **CalculateAsync**
 > **List&lt;ConResultSummary&gt; CalculateAsync (Guid projectId, List<int> requestBody)**
 
-Run CBFEM caluclation and return the summary of the results
+Runs CBFEM calculation and returns the summary of the results.
 
 
 
@@ -18,8 +20,8 @@ Run CBFEM caluclation and return the summary of the results
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** | Project unique identifier |  |
-| **requestBody** | [**List&lt;int&gt;**](int.md) | List of connection ids to calculate |  |
+| **projectId** | **Guid** | The unique identifier of the opened project in the ConnectionRestApi service. |  |
+| **requestBody** | [**List&lt;int&gt;**](int.md) | List of connection IDs to calculate. |  |
 
 ### Return type
 
@@ -45,7 +47,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -57,11 +59,11 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    var requestBody = new List<int>(); // List<int> | List of connection ids to calculate
+                    var requestBody = new List<int>(); // List<int> | List of connection IDs to calculate.
 
                     try
                     {
-                        // Run CBFEM caluclation and return the summary of the results
+                        // Runs CBFEM calculation and returns the summary of the results.
                         List<ConResultSummary> result = await conClient.Calculation.CalculateAsync(projectId, requestBody);
                         Debug.WriteLine(result);
                     }
@@ -94,7 +96,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/3/projects/{projectId}/connections/calculate 
+> **POST** /api/5/projects/{projectId}/connections/calculate 
 
 #### Using the CalculateWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -102,7 +104,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Run CBFEM caluclation and return the summary of the results
+    // Runs CBFEM calculation and returns the summary of the results.
     ApiResponse<List<ConResultSummary>> response = conClient.Calculation.CalculateWithHttpInfo(projectId, requestBody);
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -130,14 +132,18 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **422** | Unprocessable Content |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-<a id="getrawjsonresults"></a>
-## **GetRawJsonResultsAsync**
-> **List&lt;string&gt; GetRawJsonResultsAsync (Guid projectId, List<int> requestBody)**
+<a id="calculateconnection"></a>
+## **CalculateConnectionAsync**
+> **ConResultSummary CalculateConnectionAsync (Guid projectId, int connectionId, List<int> loadEffectIds = null)**
 
-Get json string which represents raw CBFEM results (an instance of CheckResultsData)
+Runs CBFEM calculation of a single connection and returns the summary of the results.
 
 
 
@@ -145,8 +151,278 @@ Get json string which represents raw CBFEM results (an instance of CheckResultsD
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** | The unique identifier of the opened connection in the ConnectionRestApi service |  |
-| **requestBody** | [**List&lt;int&gt;**](int.md) | List of connections to calculate and a type of CBFEM analysis |  |
+| **projectId** | **Guid** | The unique identifier of the opened project in the ConnectionRestApi service. |  |
+| **connectionId** | **int** | The ID of the connection to calculate. |  |
+| **loadEffectIds** | [**List&lt;int&gt;**](int.md) | Optional subset of load-effect ids of this connection to solve. When set,              exactly these load effects are analysed - their Active flags are ignored and nothing is persisted;              results - including subsequent results, raw-results, result-mesh and report reads - reflect only              this subset until the next calculation. When omitted, all active load effects are solved; an empty              list is treated as omitted. Unknown ids are rejected with 422. | [optional]  |
+
+### Return type
+
+[**ConResultSummary**](ConResultSummary.md)
+
+### Example
+
+Note: this example is autogenerated.
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using IdeaStatiCa.ConnectionApi.Api;
+using IdeaStatiCa.ConnectionApi.Client;
+using IdeaStatiCa.ConnectionApi.Model;
+
+namespace Example
+{
+    public class CalculateConnectionAsyncExample
+    {
+        public static async Task Main()
+        {
+            string ideaConFile = "testCon.ideaCon";
+            
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            
+            using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
+            {
+                using (var conClient = await clientFactory.CreateApiClient())
+                {
+
+                    // Open the project and get its id
+                    var projData = await conClient.Project.OpenProjectAsync(ideaConFile);
+                    Guid projectId = projData.ProjectId;
+                    
+                    // (Required) Select parameters
+                    connectionId = 56;  // int | The ID of the connection to calculate.
+                    var loadEffectIds = new List<int>(); // List<int> | Optional subset of load-effect ids of this connection to solve. When set,              exactly these load effects are analysed - their Active flags are ignored and nothing is persisted;              results - including subsequent results, raw-results, result-mesh and report reads - reflect only              this subset until the next calculation. When omitted, all active load effects are solved; an empty              list is treated as omitted. Unknown ids are rejected with 422. (optional) 
+
+                    try
+                    {
+                        // Runs CBFEM calculation of a single connection and returns the summary of the results.
+                        ConResultSummary result = await conClient.Calculation.CalculateConnectionAsync(projectId, connectionId, loadEffectIds);
+                        Debug.WriteLine(result);
+                    }
+                    catch (ApiException  e)
+                    {
+                        Console.WriteLine("Exception when calling Calculation.CalculateConnectionAsync: " + e.Message);
+                        Console.WriteLine("Status Code: " + e.ErrorCode);
+                        Console.WriteLine(e.StackTrace);
+                    }
+                    finally
+                    {
+                        await conClient.Project.CloseProjectAsync(projectId);
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+### Code Samples
+
+[!code-csharp[](../examples/CodeSamples/Samples/CalculateConnection.cs)]
+
+Looking for a code sample? request some help on our [discussion](https://github.com/idea-statica/ideastatica-public/discussions) page. 
+
+### REST Usage
+
+#### Http Request
+
+All URIs are relative to *http://localhost*
+
+> **POST** /api/5/projects/{projectId}/connections/{connectionId}/calculate 
+
+#### Using the CalculateConnectionWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // Runs CBFEM calculation of a single connection and returns the summary of the results.
+    ApiResponse<ConResultSummary> response = conClient.Calculation.CalculateConnectionWithHttpInfo(projectId, connectionId, loadEffectIds);
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling CalculationApi.CalculateConnectionWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+#### Authorization
+
+No authorization required
+
+#### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+#### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **422** | Unprocessable Content |  -  |
+| **500** | Internal Server Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+<a id="getconnectionrawjsonresults"></a>
+## **GetConnectionRawJsonResultsAsync**
+> **string GetConnectionRawJsonResultsAsync (Guid projectId, int connectionId, List<int> loadEffectIds = null)**
+
+Runs CBFEM calculation of a single connection and gets a JSON string which represents its raw  CBFEM results (an instance of CheckResultsData).
+
+See the bulk `rawresults-text` endpoint remarks for the bolt-identifier and  `forcesAllLoadCases`-key semantics; they apply here unchanged.
+
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **projectId** | **Guid** | The unique identifier of the opened project in the ConnectionRestApi service. |  |
+| **connectionId** | **int** | The ID of the connection to calculate. |  |
+| **loadEffectIds** | [**List&lt;int&gt;**](int.md) | Optional subset of load-effect ids of this connection to solve. When set,              exactly these load effects are analysed - their Active flags are ignored and nothing is persisted;              results - including subsequent results, raw-results, result-mesh and report reads - reflect only              this subset until the next calculation. When omitted, all active load effects are solved; an empty              list is treated as omitted. Unknown ids are rejected with 422. | [optional]  |
+
+### Return type
+
+**string**
+
+### Example
+
+Note: this example is autogenerated.
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using IdeaStatiCa.ConnectionApi.Api;
+using IdeaStatiCa.ConnectionApi.Client;
+using IdeaStatiCa.ConnectionApi.Model;
+
+namespace Example
+{
+    public class GetConnectionRawJsonResultsAsyncExample
+    {
+        public static async Task Main()
+        {
+            string ideaConFile = "testCon.ideaCon";
+            
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            
+            using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
+            {
+                using (var conClient = await clientFactory.CreateApiClient())
+                {
+
+                    // Open the project and get its id
+                    var projData = await conClient.Project.OpenProjectAsync(ideaConFile);
+                    Guid projectId = projData.ProjectId;
+                    
+                    // (Required) Select parameters
+                    connectionId = 56;  // int | The ID of the connection to calculate.
+                    var loadEffectIds = new List<int>(); // List<int> | Optional subset of load-effect ids of this connection to solve. When set,              exactly these load effects are analysed - their Active flags are ignored and nothing is persisted;              results - including subsequent results, raw-results, result-mesh and report reads - reflect only              this subset until the next calculation. When omitted, all active load effects are solved; an empty              list is treated as omitted. Unknown ids are rejected with 422. (optional) 
+
+                    try
+                    {
+                        // Runs CBFEM calculation of a single connection and gets a JSON string which represents its raw  CBFEM results (an instance of CheckResultsData).
+                        string result = await conClient.Calculation.GetConnectionRawJsonResultsAsync(projectId, connectionId, loadEffectIds);
+                        Debug.WriteLine(result);
+                    }
+                    catch (ApiException  e)
+                    {
+                        Console.WriteLine("Exception when calling Calculation.GetConnectionRawJsonResultsAsync: " + e.Message);
+                        Console.WriteLine("Status Code: " + e.ErrorCode);
+                        Console.WriteLine(e.StackTrace);
+                    }
+                    finally
+                    {
+                        await conClient.Project.CloseProjectAsync(projectId);
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+### Code Samples
+
+[!code-csharp[](../examples/CodeSamples/Samples/GetConnectionRawJsonResults.cs)]
+
+Looking for a code sample? request some help on our [discussion](https://github.com/idea-statica/ideastatica-public/discussions) page. 
+
+### REST Usage
+
+#### Http Request
+
+All URIs are relative to *http://localhost*
+
+> **POST** /api/5/projects/{projectId}/connections/{connectionId}/rawresults-text 
+
+#### Using the GetConnectionRawJsonResultsWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // Runs CBFEM calculation of a single connection and gets a JSON string which represents its raw  CBFEM results (an instance of CheckResultsData).
+    ApiResponse<string> response = conClient.Calculation.GetConnectionRawJsonResultsWithHttpInfo(projectId, connectionId, loadEffectIds);
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling CalculationApi.GetConnectionRawJsonResultsWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+#### Authorization
+
+No authorization required
+
+#### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+#### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **422** | Unprocessable Content |  -  |
+| **500** | Internal Server Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+<a id="getrawjsonresults"></a>
+## **GetRawJsonResultsAsync**
+> **List&lt;string&gt; GetRawJsonResultsAsync (Guid projectId, List<int> requestBody)**
+
+Gets JSON string which represents raw CBFEM results (an instance of CheckResultsData).
+
+  <strong>Bolt identifiers:</strong> Bolt keys in the raw results (e.g., in `boltCheckResDataTimbers`)              are opaque internal CBFEM solver identifiers. They may start at any number, are not necessarily sequential,              and may contain gaps. When a user explodes a bolt group or modifies bolt positions, the identifiers may shift.              Do not assume bolt keys start at 1 or can be used as array indices. To map bolts to sequential positions,              sort the keys numerically and use the resulting order.    <strong>      `forcesAllLoadCases` dictionary keys:</strong> In the per-bolt results within              `boltCheckResDataTimbers`, the `forcesAllLoadCases` dictionary is keyed by the              load case's internal numeric identifier (as a string). The key is <em>not</em> always `\"1\"`              — it corresponds to the load case ID. For example, if only load case LE2 is active,              the sole key will be `\"2\"`. API consumers should iterate over available keys              rather than assuming a specific key value.
+
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **projectId** | **Guid** | The unique identifier of the opened project in the ConnectionRestApi service. |  |
+| **requestBody** | [**List&lt;int&gt;**](int.md) | List of connection IDs to calculate. |  |
 
 ### Return type
 
@@ -172,7 +448,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -184,11 +460,11 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    var requestBody = new List<int>(); // List<int> | List of connections to calculate and a type of CBFEM analysis
+                    var requestBody = new List<int>(); // List<int> | List of connection IDs to calculate.
 
                     try
                     {
-                        // Get json string which represents raw CBFEM results (an instance of CheckResultsData)
+                        // Gets JSON string which represents raw CBFEM results (an instance of CheckResultsData).
                         List<string> result = await conClient.Calculation.GetRawJsonResultsAsync(projectId, requestBody);
                         Debug.WriteLine(result);
                     }
@@ -221,7 +497,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/3/projects/{projectId}/connections/rawresults-text 
+> **POST** /api/5/projects/{projectId}/connections/rawresults-text 
 
 #### Using the GetRawJsonResultsWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -229,7 +505,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Get json string which represents raw CBFEM results (an instance of CheckResultsData)
+    // Gets JSON string which represents raw CBFEM results (an instance of CheckResultsData).
     ApiResponse<List<string>> response = conClient.Calculation.GetRawJsonResultsWithHttpInfo(projectId, requestBody);
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -257,6 +533,10 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **422** | Unprocessable Content |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -264,7 +544,7 @@ No authorization required
 ## **GetResultsAsync**
 > **List&lt;ConnectionCheckRes&gt; GetResultsAsync (Guid projectId, List<int> requestBody)**
 
-Get detailed results of the CBFEM analysis
+Gets detailed results of the CBFEM analysis.
 
 
 
@@ -272,8 +552,8 @@ Get detailed results of the CBFEM analysis
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** | The unique identifier of the opened project in the ConnectionRestApi service |  |
-| **requestBody** | [**List&lt;int&gt;**](int.md) | List of connections to calculate and a type of CBFEM analysis |  |
+| **projectId** | **Guid** | The unique identifier of the opened project in the ConnectionRestApi service. |  |
+| **requestBody** | [**List&lt;int&gt;**](int.md) | List of connection IDs to calculate. |  |
 
 ### Return type
 
@@ -299,7 +579,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -311,11 +591,11 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    var requestBody = new List<int>(); // List<int> | List of connections to calculate and a type of CBFEM analysis
+                    var requestBody = new List<int>(); // List<int> | List of connection IDs to calculate.
 
                     try
                     {
-                        // Get detailed results of the CBFEM analysis
+                        // Gets detailed results of the CBFEM analysis.
                         List<ConnectionCheckRes> result = await conClient.Calculation.GetResultsAsync(projectId, requestBody);
                         Debug.WriteLine(result);
                     }
@@ -348,7 +628,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/3/projects/{projectId}/connections/results 
+> **POST** /api/5/projects/{projectId}/connections/results 
 
 #### Using the GetResultsWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -356,7 +636,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Get detailed results of the CBFEM analysis
+    // Gets detailed results of the CBFEM analysis.
     ApiResponse<List<ConnectionCheckRes>> response = conClient.Calculation.GetResultsWithHttpInfo(projectId, requestBody);
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -384,6 +664,10 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **422** | Unprocessable Content |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

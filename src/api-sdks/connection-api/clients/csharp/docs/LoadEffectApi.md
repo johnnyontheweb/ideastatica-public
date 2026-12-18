@@ -2,19 +2,21 @@
 
 | Method  | Description |
 |--------|-------------|
-| [**AddLoadEffectAsync**](LoadEffectApi.md#addloadeffectasync) | Add new load effect to the connection |
-| [**DeleteLoadEffectAsync**](LoadEffectApi.md#deleteloadeffectasync) | Delete load effect loadEffectId |
-| [**GetLoadEffectAsync**](LoadEffectApi.md#getloadeffectasync) | Get load impulses from loadEffectId |
-| [**GetLoadEffectsAsync**](LoadEffectApi.md#getloadeffectsasync) | Get all load effects which are defined in connectionId |
-| [**GetLoadSettingsAsync**](LoadEffectApi.md#getloadsettingsasync) | Get Load settings for connection in project |
-| [**SetLoadSettingsAsync**](LoadEffectApi.md#setloadsettingsasync) | Set Load settings for connection in project |
-| [**UpdateLoadEffectAsync**](LoadEffectApi.md#updateloadeffectasync) | Update load impulses in conLoading |
+| [**AddLoadEffectAsync**](LoadEffectApi.md#addloadeffectasync) | Adds a new load effect to the connection. |
+| [**CalculateLoadExtremesAsync**](LoadEffectApi.md#calculateloadextremesasync) | Calculates load extremes for the connection and keeps only the critical load effects active. |
+| [**DeleteAllLoadEffectsAsync**](LoadEffectApi.md#deleteallloadeffectsasync) | Deletes every load effect in the specified connection, together with their internal forces. |
+| [**DeleteLoadEffectAsync**](LoadEffectApi.md#deleteloadeffectasync) | Delete load effect loadEffectId. |
+| [**GetLoadEffectAsync**](LoadEffectApi.md#getloadeffectasync) | Gets load impulses from the specified load effect. |
+| [**GetLoadEffectsAsync**](LoadEffectApi.md#getloadeffectsasync) | Gets all load effects defined in the specified connection. |
+| [**GetLoadSettingsAsync**](LoadEffectApi.md#getloadsettingsasync) | Get Load settings for connection in project. |
+| [**SetLoadSettingsAsync**](LoadEffectApi.md#setloadsettingsasync) | Set Load settings for connection in project. |
+| [**UpdateLoadEffectAsync**](LoadEffectApi.md#updateloadeffectasync) | Update load impulses in conLoading. |
 
 <a id="addloadeffect"></a>
 ## **AddLoadEffectAsync**
 > **ConLoadEffect AddLoadEffectAsync (Guid projectId, int connectionId, ConLoadEffect conLoadEffect = null)**
 
-Add new load effect to the connection
+Adds a new load effect to the connection.
 
 
 
@@ -22,9 +24,9 @@ Add new load effect to the connection
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** |  |  |
-| **connectionId** | **int** |  |  |
-| **conLoadEffect** | [**ConLoadEffect**](ConLoadEffect.md) |  | [optional]  |
+| **projectId** | **Guid** | The unique identifier of the opened project. |  |
+| **connectionId** | **int** | The ID of the connection. |  |
+| **conLoadEffect** | [**ConLoadEffect**](ConLoadEffect.md) | The load effect data to add. | [optional]  |
 
 ### Return type
 
@@ -50,7 +52,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -62,12 +64,12 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    connectionId = 56;  // int | 
-                    var conLoadEffect = new ConLoadEffect(); // ConLoadEffect |  (optional) 
+                    connectionId = 56;  // int | The ID of the connection.
+                    var conLoadEffect = new ConLoadEffect(); // ConLoadEffect | The load effect data to add. (optional) 
 
                     try
                     {
-                        // Add new load effect to the connection
+                        // Adds a new load effect to the connection.
                         ConLoadEffect result = await conClient.LoadEffect.AddLoadEffectAsync(projectId, connectionId, conLoadEffect);
                         Debug.WriteLine(result);
                     }
@@ -100,7 +102,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/3/projects/{projectId}/connections/{connectionId}/load-effects 
+> **POST** /api/5/projects/{projectId}/connections/{connectionId}/load-effects 
 
 #### Using the AddLoadEffectWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -108,7 +110,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Add new load effect to the connection
+    // Adds a new load effect to the connection.
     ApiResponse<ConLoadEffect> response = conClient.LoadEffect.AddLoadEffectWithHttpInfo(projectId, connectionId, conLoadEffect);
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -136,14 +138,20 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **422** | Unprocessable Content |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-<a id="deleteloadeffect"></a>
-## **DeleteLoadEffectAsync**
-> **int DeleteLoadEffectAsync (Guid projectId, int connectionId, int loadEffectId)**
+<a id="calculateloadextremes"></a>
+## **CalculateLoadExtremesAsync**
+> **List&lt;ConLoadEffect&gt; CalculateLoadExtremesAsync (Guid projectId, int connectionId)**
 
-Delete load effect loadEffectId
+Calculates load extremes for the connection and keeps only the critical load effects active.
+
+Runs the load extremes (LEX) algorithm using the project's load extremes settings, then  deactivates every load effect that does not produce any extreme. Use this to reduce the number  of load effects calculated by `Calculate` on connections that contain many load effects.  The returned list contains all load effects with their updated !:ConLoadEffect.Active flag.
 
 
 
@@ -151,9 +159,271 @@ Delete load effect loadEffectId
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** |  |  |
-| **connectionId** | **int** |  |  |
-| **loadEffectId** | **int** |  |  |
+| **projectId** | **Guid** | The unique identifier of the opened project. |  |
+| **connectionId** | **int** | The ID of the connection. |  |
+
+### Return type
+
+[**List&lt;ConLoadEffect&gt;**](ConLoadEffect.md)
+
+### Example
+
+Note: this example is autogenerated.
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using IdeaStatiCa.ConnectionApi.Api;
+using IdeaStatiCa.ConnectionApi.Client;
+using IdeaStatiCa.ConnectionApi.Model;
+
+namespace Example
+{
+    public class CalculateLoadExtremesAsyncExample
+    {
+        public static async Task Main()
+        {
+            string ideaConFile = "testCon.ideaCon";
+            
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            
+            using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
+            {
+                using (var conClient = await clientFactory.CreateApiClient())
+                {
+
+                    // Open the project and get its id
+                    var projData = await conClient.Project.OpenProjectAsync(ideaConFile);
+                    Guid projectId = projData.ProjectId;
+                    
+                    // (Required) Select parameters
+                    connectionId = 56;  // int | The ID of the connection.
+
+                    try
+                    {
+                        // Calculates load extremes for the connection and keeps only the critical load effects active.
+                        List<ConLoadEffect> result = await conClient.LoadEffect.CalculateLoadExtremesAsync(projectId, connectionId);
+                        Debug.WriteLine(result);
+                    }
+                    catch (ApiException  e)
+                    {
+                        Console.WriteLine("Exception when calling LoadEffect.CalculateLoadExtremesAsync: " + e.Message);
+                        Console.WriteLine("Status Code: " + e.ErrorCode);
+                        Console.WriteLine(e.StackTrace);
+                    }
+                    finally
+                    {
+                        await conClient.Project.CloseProjectAsync(projectId);
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+### Code Samples
+
+[!code-csharp[](../examples/CodeSamples/Samples/CalculateLoadExtremes.cs)]
+
+Looking for a code sample? request some help on our [discussion](https://github.com/idea-statica/ideastatica-public/discussions) page. 
+
+### REST Usage
+
+#### Http Request
+
+All URIs are relative to *http://localhost*
+
+> **POST** /api/5/projects/{projectId}/connections/{connectionId}/load-effects/calculate-load-extremes 
+
+#### Using the CalculateLoadExtremesWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // Calculates load extremes for the connection and keeps only the critical load effects active.
+    ApiResponse<List<ConLoadEffect>> response = conClient.LoadEffect.CalculateLoadExtremesWithHttpInfo(projectId, connectionId);
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling LoadEffectApi.CalculateLoadExtremesWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+#### Authorization
+
+No authorization required
+
+#### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+#### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **500** | Internal Server Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+<a id="deleteallloadeffects"></a>
+## **DeleteAllLoadEffectsAsync**
+> **List&lt;int&gt; DeleteAllLoadEffectsAsync (Guid projectId, int connectionId)**
+
+Deletes every load effect in the specified connection, together with their internal forces.
+
+Use this to replace a connection's whole loading in one request instead of one  `DELETE /load-effects/{loadEffectId}` per load effect.                Leaving the connection with no load effects is allowed, and calling this when there is  nothing to delete succeeds with an empty list. The next `POST /load-effects` seeds the  member/position slots again from the load effect it creates.                Special-purpose load effects generated for the Max-capacity and Horizontal-tying checks are  not deleted, because this API cannot re-create them. Delete one of those by its id if you  really mean to.
+
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **projectId** | **Guid** | The unique identifier of the opened project. |  |
+| **connectionId** | **int** | The ID of the connection. |  |
+
+### Return type
+
+**List<int>**
+
+### Example
+
+Note: this example is autogenerated.
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using IdeaStatiCa.ConnectionApi.Api;
+using IdeaStatiCa.ConnectionApi.Client;
+using IdeaStatiCa.ConnectionApi.Model;
+
+namespace Example
+{
+    public class DeleteAllLoadEffectsAsyncExample
+    {
+        public static async Task Main()
+        {
+            string ideaConFile = "testCon.ideaCon";
+            
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            
+            using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
+            {
+                using (var conClient = await clientFactory.CreateApiClient())
+                {
+
+                    // Open the project and get its id
+                    var projData = await conClient.Project.OpenProjectAsync(ideaConFile);
+                    Guid projectId = projData.ProjectId;
+                    
+                    // (Required) Select parameters
+                    connectionId = 56;  // int | The ID of the connection.
+
+                    try
+                    {
+                        // Deletes every load effect in the specified connection, together with their internal forces.
+                        List<int> result = await conClient.LoadEffect.DeleteAllLoadEffectsAsync(projectId, connectionId);
+                        Debug.WriteLine(result);
+                    }
+                    catch (ApiException  e)
+                    {
+                        Console.WriteLine("Exception when calling LoadEffect.DeleteAllLoadEffectsAsync: " + e.Message);
+                        Console.WriteLine("Status Code: " + e.ErrorCode);
+                        Console.WriteLine(e.StackTrace);
+                    }
+                    finally
+                    {
+                        await conClient.Project.CloseProjectAsync(projectId);
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+### Code Samples
+
+[!code-csharp[](../examples/CodeSamples/Samples/DeleteAllLoadEffects.cs)]
+
+Looking for a code sample? request some help on our [discussion](https://github.com/idea-statica/ideastatica-public/discussions) page. 
+
+### REST Usage
+
+#### Http Request
+
+All URIs are relative to *http://localhost*
+
+> **DELETE** /api/5/projects/{projectId}/connections/{connectionId}/load-effects 
+
+#### Using the DeleteAllLoadEffectsWithHttpInfo variant
+This returns an ApiResponse object which contains the response data, status code and headers.
+
+```csharp
+try
+{
+    // Deletes every load effect in the specified connection, together with their internal forces.
+    ApiResponse<List<int>> response = conClient.LoadEffect.DeleteAllLoadEffectsWithHttpInfo(projectId, connectionId);
+    Debug.Write("Status Code: " + response.StatusCode);
+    Debug.Write("Response Headers: " + response.Headers);
+    Debug.Write("Response Body: " + response.Data);
+}
+catch (ApiException e)
+{
+    Debug.Print("Exception when calling LoadEffectApi.DeleteAllLoadEffectsWithHttpInfo: " + e.Message);
+    Debug.Print("Status Code: " + e.ErrorCode);
+    Debug.Print(e.StackTrace);
+}
+```
+
+#### Authorization
+
+No authorization required
+
+#### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+#### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **500** | Internal Server Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+<a id="deleteloadeffect"></a>
+## **DeleteLoadEffectAsync**
+> **int DeleteLoadEffectAsync (Guid projectId, int connectionId, int loadEffectId)**
+
+Delete load effect loadEffectId.
+
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **projectId** | **Guid** | The unique identifier of the opened project. |  |
+| **connectionId** | **int** | The ID of the connection. |  |
+| **loadEffectId** | **int** | The ID of the load effect to delete. |  |
 
 ### Return type
 
@@ -179,7 +449,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -191,12 +461,12 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    connectionId = 56;  // int | 
-                    loadEffectId = 56;  // int | 
+                    connectionId = 56;  // int | The ID of the connection.
+                    loadEffectId = 56;  // int | The ID of the load effect to delete.
 
                     try
                     {
-                        // Delete load effect loadEffectId
+                        // Delete load effect loadEffectId.
                         int result = await conClient.LoadEffect.DeleteLoadEffectAsync(projectId, connectionId, loadEffectId);
                         Debug.WriteLine(result);
                     }
@@ -229,7 +499,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **DELETE** /api/3/projects/{projectId}/connections/{connectionId}/load-effects/{loadEffectId} 
+> **DELETE** /api/5/projects/{projectId}/connections/{connectionId}/load-effects/{loadEffectId} 
 
 #### Using the DeleteLoadEffectWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -237,7 +507,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Delete load effect loadEffectId
+    // Delete load effect loadEffectId.
     ApiResponse<int> response = conClient.LoadEffect.DeleteLoadEffectWithHttpInfo(projectId, connectionId, loadEffectId);
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -265,6 +535,9 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -272,7 +545,7 @@ No authorization required
 ## **GetLoadEffectAsync**
 > **ConLoadEffect GetLoadEffectAsync (Guid projectId, int connectionId, int loadEffectId, bool? isPercentage = null)**
 
-Get load impulses from loadEffectId
+Gets load impulses from the specified load effect.
 
 
 
@@ -280,10 +553,10 @@ Get load impulses from loadEffectId
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** |  |  |
-| **connectionId** | **int** |  |  |
-| **loadEffectId** | **int** |  |  |
-| **isPercentage** | **bool?** |  | [optional]  |
+| **projectId** | **Guid** | The unique identifier of the opened project. |  |
+| **connectionId** | **int** | The ID of the connection. |  |
+| **loadEffectId** | **int** | The ID of the load effect to retrieve. |  |
+| **isPercentage** | **bool?** | Optional flag indicating whether to return percentage-based load effects. | [optional]  |
 
 ### Return type
 
@@ -309,7 +582,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -321,13 +594,13 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    connectionId = 56;  // int | 
-                    loadEffectId = 56;  // int | 
-                    isPercentage = true;  // bool? |  (optional) 
+                    connectionId = 56;  // int | The ID of the connection.
+                    loadEffectId = 56;  // int | The ID of the load effect to retrieve.
+                    isPercentage = true;  // bool? | Optional flag indicating whether to return percentage-based load effects. (optional) 
 
                     try
                     {
-                        // Get load impulses from loadEffectId
+                        // Gets load impulses from the specified load effect.
                         ConLoadEffect result = await conClient.LoadEffect.GetLoadEffectAsync(projectId, connectionId, loadEffectId, isPercentage);
                         Debug.WriteLine(result);
                     }
@@ -360,7 +633,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/projects/{projectId}/connections/{connectionId}/load-effects/{loadEffectId} 
+> **GET** /api/5/projects/{projectId}/connections/{connectionId}/load-effects/{loadEffectId} 
 
 #### Using the GetLoadEffectWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -368,7 +641,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Get load impulses from loadEffectId
+    // Gets load impulses from the specified load effect.
     ApiResponse<ConLoadEffect> response = conClient.LoadEffect.GetLoadEffectWithHttpInfo(projectId, connectionId, loadEffectId, isPercentage);
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -396,6 +669,9 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -403,7 +679,7 @@ No authorization required
 ## **GetLoadEffectsAsync**
 > **List&lt;ConLoadEffect&gt; GetLoadEffectsAsync (Guid projectId, int connectionId, bool? isPercentage = null)**
 
-Get all load effects which are defined in connectionId
+Gets all load effects defined in the specified connection.
 
 
 
@@ -411,9 +687,9 @@ Get all load effects which are defined in connectionId
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** |  |  |
-| **connectionId** | **int** |  |  |
-| **isPercentage** | **bool?** |  | [optional]  |
+| **projectId** | **Guid** | The unique identifier of the opened project. |  |
+| **connectionId** | **int** | The ID of the connection. |  |
+| **isPercentage** | **bool?** | Optional flag indicating whether to return percentage-based load effects. | [optional]  |
 
 ### Return type
 
@@ -439,7 +715,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -451,12 +727,12 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    connectionId = 56;  // int | 
-                    isPercentage = true;  // bool? |  (optional) 
+                    connectionId = 56;  // int | The ID of the connection.
+                    isPercentage = true;  // bool? | Optional flag indicating whether to return percentage-based load effects. (optional) 
 
                     try
                     {
-                        // Get all load effects which are defined in connectionId
+                        // Gets all load effects defined in the specified connection.
                         List<ConLoadEffect> result = await conClient.LoadEffect.GetLoadEffectsAsync(projectId, connectionId, isPercentage);
                         Debug.WriteLine(result);
                     }
@@ -489,7 +765,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/projects/{projectId}/connections/{connectionId}/load-effects 
+> **GET** /api/5/projects/{projectId}/connections/{connectionId}/load-effects 
 
 #### Using the GetLoadEffectsWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -497,7 +773,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Get all load effects which are defined in connectionId
+    // Gets all load effects defined in the specified connection.
     ApiResponse<List<ConLoadEffect>> response = conClient.LoadEffect.GetLoadEffectsWithHttpInfo(projectId, connectionId, isPercentage);
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -525,6 +801,9 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -532,7 +811,7 @@ No authorization required
 ## **GetLoadSettingsAsync**
 > **ConLoadSettings GetLoadSettingsAsync (Guid projectId, int connectionId)**
 
-Get Load settings for connection in project
+Get Load settings for connection in project.
 
 
 
@@ -540,8 +819,8 @@ Get Load settings for connection in project
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** |  |  |
-| **connectionId** | **int** |  |  |
+| **projectId** | **Guid** | The unique identifier of the opened project. |  |
+| **connectionId** | **int** | The ID of the connection. |  |
 
 ### Return type
 
@@ -567,7 +846,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -579,11 +858,11 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    connectionId = 56;  // int | 
+                    connectionId = 56;  // int | The ID of the connection.
 
                     try
                     {
-                        // Get Load settings for connection in project
+                        // Get Load settings for connection in project.
                         ConLoadSettings result = await conClient.LoadEffect.GetLoadSettingsAsync(projectId, connectionId);
                         Debug.WriteLine(result);
                     }
@@ -616,7 +895,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/projects/{projectId}/connections/{connectionId}/load-effects/get-load-settings 
+> **GET** /api/5/projects/{projectId}/connections/{connectionId}/load-effects/get-load-settings 
 
 #### Using the GetLoadSettingsWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -624,7 +903,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Get Load settings for connection in project
+    // Get Load settings for connection in project.
     ApiResponse<ConLoadSettings> response = conClient.LoadEffect.GetLoadSettingsWithHttpInfo(projectId, connectionId);
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -652,6 +931,9 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -659,7 +941,7 @@ No authorization required
 ## **SetLoadSettingsAsync**
 > **ConLoadSettings SetLoadSettingsAsync (Guid projectId, int connectionId, ConLoadSettings conLoadSettings = null)**
 
-Set Load settings for connection in project
+Set Load settings for connection in project.
 
 
 
@@ -667,9 +949,9 @@ Set Load settings for connection in project
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** |  |  |
-| **connectionId** | **int** |  |  |
-| **conLoadSettings** | [**ConLoadSettings**](ConLoadSettings.md) |  | [optional]  |
+| **projectId** | **Guid** | The unique identifier of the opened project. |  |
+| **connectionId** | **int** | The ID of the connection. |  |
+| **conLoadSettings** | [**ConLoadSettings**](ConLoadSettings.md) | The new load settings to apply. | [optional]  |
 
 ### Return type
 
@@ -695,7 +977,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -707,12 +989,12 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    connectionId = 56;  // int | 
-                    var conLoadSettings = new ConLoadSettings(); // ConLoadSettings |  (optional) 
+                    connectionId = 56;  // int | The ID of the connection.
+                    var conLoadSettings = new ConLoadSettings(); // ConLoadSettings | The new load settings to apply. (optional) 
 
                     try
                     {
-                        // Set Load settings for connection in project
+                        // Set Load settings for connection in project.
                         ConLoadSettings result = await conClient.LoadEffect.SetLoadSettingsAsync(projectId, connectionId, conLoadSettings);
                         Debug.WriteLine(result);
                     }
@@ -745,7 +1027,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/3/projects/{projectId}/connections/{connectionId}/load-effects/set-load-settings 
+> **POST** /api/5/projects/{projectId}/connections/{connectionId}/load-effects/set-load-settings 
 
 #### Using the SetLoadSettingsWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -753,7 +1035,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Set Load settings for connection in project
+    // Set Load settings for connection in project.
     ApiResponse<ConLoadSettings> response = conClient.LoadEffect.SetLoadSettingsWithHttpInfo(projectId, connectionId, conLoadSettings);
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -781,6 +1063,10 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **422** | Unprocessable Content |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -788,7 +1074,7 @@ No authorization required
 ## **UpdateLoadEffectAsync**
 > **ConLoadEffect UpdateLoadEffectAsync (Guid projectId, int connectionId, ConLoadEffect conLoadEffect = null)**
 
-Update load impulses in conLoading
+Update load impulses in conLoading.
 
 
 
@@ -796,9 +1082,9 @@ Update load impulses in conLoading
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** |  |  |
-| **connectionId** | **int** |  |  |
-| **conLoadEffect** | [**ConLoadEffect**](ConLoadEffect.md) |  | [optional]  |
+| **projectId** | **Guid** | The unique identifier of the opened project. |  |
+| **connectionId** | **int** | The ID of the connection. |  |
+| **conLoadEffect** | [**ConLoadEffect**](ConLoadEffect.md) | The load effect data to update. | [optional]  |
 
 ### Return type
 
@@ -824,7 +1110,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -836,12 +1122,12 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    connectionId = 56;  // int | 
-                    var conLoadEffect = new ConLoadEffect(); // ConLoadEffect |  (optional) 
+                    connectionId = 56;  // int | The ID of the connection.
+                    var conLoadEffect = new ConLoadEffect(); // ConLoadEffect | The load effect data to update. (optional) 
 
                     try
                     {
-                        // Update load impulses in conLoading
+                        // Update load impulses in conLoading.
                         ConLoadEffect result = await conClient.LoadEffect.UpdateLoadEffectAsync(projectId, connectionId, conLoadEffect);
                         Debug.WriteLine(result);
                     }
@@ -874,7 +1160,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **PUT** /api/3/projects/{projectId}/connections/{connectionId}/load-effects 
+> **PUT** /api/5/projects/{projectId}/connections/{connectionId}/load-effects 
 
 #### Using the UpdateLoadEffectWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -882,7 +1168,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Update load impulses in conLoading
+    // Update load impulses in conLoading.
     ApiResponse<ConLoadEffect> response = conClient.LoadEffect.UpdateLoadEffectWithHttpInfo(projectId, connectionId, conLoadEffect);
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -910,6 +1196,10 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **422** | Unprocessable Content |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

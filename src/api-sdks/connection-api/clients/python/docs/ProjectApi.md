@@ -4,32 +4,33 @@ All URIs are relative to *http://localhost*
 
 Method | Description
 ------------- | -------------
-[**close_project**](ProjectApi.md#close_project) | Close the project. Needed for releasing resources in the service.
-[**download_project**](ProjectApi.md#download_project) | Download the actual ideacon project from the service. It includes alle changes which were made by previous API calls.
-[**get_active_projects**](ProjectApi.md#get_active_projects) | Get the list of projects in the service which were opened by the client which was connected by M:IdeaStatiCa.ConnectionRestApi.Controllers.ClientController.ConnectClient
+[**close_project**](ProjectApi.md#close_project) | Closes the project and releases resources in the service.
+[**create_empty_project**](ProjectApi.md#create_empty_project) | Creates a new empty IdeaCon project with no connections.
+[**download_project**](ProjectApi.md#download_project) | Downloads the current IdeaCon project from the service, including all changes made by previous API calls.
+[**get_active_projects**](ProjectApi.md#get_active_projects) | Gets the list of projects in the service that were opened by the client connected via M:IdeaStatiCa.ConnectionRestApi.Controllers.ClientController.ConnectClient.
 [**get_project_data**](ProjectApi.md#get_project_data) | Get data of the project.
 [**import_iom**](ProjectApi.md#import_iom) | Create the IDEA Connection project from IOM provided in xml format.  The parameter &#39;containerXmlFile&#39; passed in HTTP body represents :  [IdeaRS.OpenModel.OpenModelContainer](https://github.com/idea-statica/ideastatica-public/blob/main/src/IdeaRS.OpenModel/OpenModelContainer.cs)  which is serialized to XML string by  [IdeaRS.OpenModel.Tools.OpenModelContainerToXml](https://github.com/idea-statica/ideastatica-public/blob/main/src/IdeaRS.OpenModel/Tools.cs)
-[**open_project**](ProjectApi.md#open_project) | Open ideacon project from ideaConFile
+[**open_project**](ProjectApi.md#open_project) | Opens an IdeaCon project from the provided file.
 [**update_from_iom**](ProjectApi.md#update_from_iom) | Update the IDEA Connection project by [IdeaRS.OpenModel.OpenModelContainer](https://github.com/idea-statica/ideastatica-public/blob/main/src/IdeaRS.OpenModel/OpenModelContainer.cs)  (model and results).  IOM is passed in the body of the request as the xml string.  [IdeaRS.OpenModel.Tools.OpenModelContainerToXml](https://github.com/idea-statica/ideastatica-public/blob/main/src/IdeaRS.OpenModel/Tools.cs) should be used to generate the valid xml string
-[**update_project_data**](ProjectApi.md#update_project_data) | Updates ConProjectData of project
+[**update_project_data**](ProjectApi.md#update_project_data) | Updates ConProjectData of project.
 
 
 <a id="close_project"></a>
 # **close_project**
-> str close_project(project_id)
+> close_project(project_id)
 
-Close the project. Needed for releasing resources in the service.
+Closes the project and releases resources in the service.
 
 ### Parameters
 
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **project_id** | **str**| The unique identifier of the project to be closed | 
+ **project_id** | **str**| The unique identifier of the project to be closed. | 
 
 ### Return type
 
-**str**
+void (empty response body)
 
 ### Example
 
@@ -46,14 +47,11 @@ For client instantiation instructions, refer to the [[README]](../README.md) doc
 ```python
 def close_projectExampleFunc(api_client):
     
-    project_id = 'project_id_example' # str | The unique identifier of the project to be closed
+    project_id = 'project_id_example' # str | The unique identifier of the project to be closed.
 
     try:
-        # Close the project. Needed for releasing resources in the service.
-        api_response = api_client.project.close_project(project_id)
-        print("The response of ProjectApi->close_project:\n")
-        pprint(api_response)
-        return api_response
+        # Closes the project and releases resources in the service.
+        api_client.project.close_project(project_id)
     except Exception as e:
         print("Exception when calling ProjectApi->close_project: %s\n" % e)
 ```
@@ -70,7 +68,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/projects/{projectId}/close 
+> **GET** /api/5/projects/{projectId}/close 
 
 ### Authorization
 
@@ -85,7 +83,90 @@ No authorization required
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
+**204** | No Content |  -  |
+**401** | Unauthorized |  -  |
+**404** | Not Found |  -  |
+**500** | Internal Server Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+<a id="create_empty_project"></a>
+# **create_empty_project**
+> ConProject create_empty_project(con_project_data=con_project_data)
+
+Creates a new empty IdeaCon project with no connections.
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **con_project_data** | [**ConProjectData**](ConProjectData.md)| Optional project metadata. The CountryCode field determines the design              code and must be one of ECEN, American, Canada, Australia, RUS, CHN, India or HKG; any other value              of the enum is refused with 422. Defaults to ECEN when omitted or set to None. | [optional] 
+
+### Return type
+
+[**ConProject**](ConProject.md)
+
+### Example
+
+Required Imports
+```python
+import ideastatica_connection_api
+from ideastatica_connection_api.models.con_project import ConProject
+from ideastatica_connection_api.models.con_project_data import ConProjectData
+from ideastatica_connection_api.rest import ApiException
+from pprint import pprint
+
+```
+
+For client instantiation instructions, refer to the [[README]](../README.md) documentation. 
+
+```python
+def create_empty_projectExampleFunc(api_client):
+    
+    con_project_data = ideastatica_connection_api.ConProjectData() # ConProjectData | Optional project metadata. The CountryCode field determines the design              code and must be one of ECEN, American, Canada, Australia, RUS, CHN, India or HKG; any other value              of the enum is refused with 422. Defaults to ECEN when omitted or set to None. (optional)
+
+    try:
+        # Creates a new empty IdeaCon project with no connections.
+        api_response = api_client.project.create_empty_project(con_project_data=con_project_data)
+        print("The response of ProjectApi->create_empty_project:\n")
+        pprint(api_response)
+        return api_response
+    except Exception as e:
+        print("Exception when calling ProjectApi->create_empty_project: %s\n" % e)
+```
+
+
+
+### Code Samples
+
+Looking for a code sample? request some help on our [discussion](https://github.com/idea-statica/ideastatica-public/discussions) page. 
+
+### REST Usage
+
+#### Http Request
+
+All URIs are relative to *http://localhost*
+
+> **POST** /api/5/projects 
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json-patch+json, application/json, text/json, application/*+json
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
 **200** | OK |  -  |
+**401** | Unauthorized |  -  |
+**422** | Unprocessable Content |  -  |
+**500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -93,14 +174,14 @@ No authorization required
 # **download_project**
 > download_project(project_id)
 
-Download the actual ideacon project from the service. It includes alle changes which were made by previous API calls.
+Downloads the current IdeaCon project from the service, including all changes made by previous API calls.
 
 ### Parameters
 
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **project_id** | **str**| The unique identifier of the opened project in the ConnectionRestApi service | 
+ **project_id** | **str**| The unique identifier of the opened project in the ConnectionRestApi service. | 
 
 ### Return type
 
@@ -121,10 +202,10 @@ For client instantiation instructions, refer to the [[README]](../README.md) doc
 ```python
 def download_projectExampleFunc(api_client):
     
-    project_id = 'project_id_example' # str | The unique identifier of the opened project in the ConnectionRestApi service
+    project_id = 'project_id_example' # str | The unique identifier of the opened project in the ConnectionRestApi service.
 
     try:
-        # Download the actual ideacon project from the service. It includes alle changes which were made by previous API calls.
+        # Downloads the current IdeaCon project from the service, including all changes made by previous API calls.
         api_client.project.download_project(project_id)
     except Exception as e:
         print("Exception when calling ProjectApi->download_project: %s\n" % e)
@@ -142,7 +223,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/projects/{projectId}/download 
+> **GET** /api/5/projects/{projectId}/download 
 
 ### Authorization
 
@@ -151,13 +232,16 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: Not defined
+ - **Accept**: application/octet-stream
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**401** | Unauthorized |  -  |
+**404** | Not Found |  -  |
+**500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -165,7 +249,7 @@ No authorization required
 # **get_active_projects**
 > List[ConProject] get_active_projects()
 
-Get the list of projects in the service which were opened by the client which was connected by M:IdeaStatiCa.ConnectionRestApi.Controllers.ClientController.ConnectClient
+Gets the list of projects in the service that were opened by the client connected via M:IdeaStatiCa.ConnectionRestApi.Controllers.ClientController.ConnectClient.
 
 ### Parameters
 
@@ -193,7 +277,7 @@ def get_active_projectsExampleFunc(api_client):
     
 
     try:
-        # Get the list of projects in the service which were opened by the client which was connected by M:IdeaStatiCa.ConnectionRestApi.Controllers.ClientController.ConnectClient
+        # Gets the list of projects in the service that were opened by the client connected via M:IdeaStatiCa.ConnectionRestApi.Controllers.ClientController.ConnectClient.
         api_response = api_client.project.get_active_projects()
         print("The response of ProjectApi->get_active_projects:\n")
         pprint(api_response)
@@ -214,7 +298,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/projects 
+> **GET** /api/5/projects 
 
 ### Authorization
 
@@ -230,6 +314,8 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**401** | Unauthorized |  -  |
+**500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -244,7 +330,7 @@ Get data of the project.
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **project_id** | **str**| The unique identifier of the requested project | 
+ **project_id** | **str**| The unique identifier of the requested project. | 
 
 ### Return type
 
@@ -266,7 +352,7 @@ For client instantiation instructions, refer to the [[README]](../README.md) doc
 ```python
 def get_project_dataExampleFunc(api_client):
     
-    project_id = 'project_id_example' # str | The unique identifier of the requested project
+    project_id = 'project_id_example' # str | The unique identifier of the requested project.
 
     try:
         # Get data of the project.
@@ -290,7 +376,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/projects/{projectId} 
+> **GET** /api/5/projects/{projectId} 
 
 ### Authorization
 
@@ -306,6 +392,9 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**401** | Unauthorized |  -  |
+**404** | Not Found |  -  |
+**500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -320,7 +409,7 @@ Create the IDEA Connection project from IOM provided in xml format.  The paramet
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **container_xml_file** | **bytearray**| IdeaRS.OpenModel.OpenModelContainer serialized to xml | [optional] 
+ **container_xml_file** | **bytearray**| IdeaRS.OpenModel.OpenModelContainer serialized to xml. | [optional] 
  **connections_to_create** | [**List[int]**](int.md)|  | [optional] 
 
 ### Return type
@@ -343,7 +432,7 @@ For client instantiation instructions, refer to the [[README]](../README.md) doc
 ```python
 def import_iomExampleFunc(api_client):
     
-    container_xml_file = None # bytearray | IdeaRS.OpenModel.OpenModelContainer serialized to xml (optional)
+    container_xml_file = None # bytearray | IdeaRS.OpenModel.OpenModelContainer serialized to xml. (optional)
     connections_to_create = [56] # List[int] |  (optional)
 
     try:
@@ -368,7 +457,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/3/projects/import-iom-file 
+> **POST** /api/5/projects/import-iom-file 
 
 ### Authorization
 
@@ -384,6 +473,9 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**401** | Unauthorized |  -  |
+**422** | Unprocessable Content |  -  |
+**500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -391,14 +483,14 @@ No authorization required
 # **open_project**
 > ConProject open_project(idea_con_file=idea_con_file)
 
-Open ideacon project from ideaConFile
+Opens an IdeaCon project from the provided file.
 
 ### Parameters
 
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **idea_con_file** | **bytearray**| Ideacon file | [optional] 
+ **idea_con_file** | **bytearray**| The IdeaCon file to open. | [optional] 
 
 ### Return type
 
@@ -420,10 +512,10 @@ For client instantiation instructions, refer to the [[README]](../README.md) doc
 ```python
 def open_projectExampleFunc(api_client):
     
-    idea_con_file = None # bytearray | Ideacon file (optional)
+    idea_con_file = None # bytearray | The IdeaCon file to open. (optional)
 
     try:
-        # Open ideacon project from ideaConFile
+        # Opens an IdeaCon project from the provided file.
         api_response = api_client.project.open_project(idea_con_file=idea_con_file)
         print("The response of ProjectApi->open_project:\n")
         pprint(api_response)
@@ -444,7 +536,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/3/projects/open 
+> **POST** /api/5/projects/open 
 
 ### Authorization
 
@@ -460,6 +552,9 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**401** | Unauthorized |  -  |
+**422** | Unprocessable Content |  -  |
+**500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -474,8 +569,8 @@ Update the IDEA Connection project by [IdeaRS.OpenModel.OpenModelContainer](http
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **project_id** | **str**| The unique identifier of the opened project in the ConnectionRestApi service to be updated | 
- **container_xml_file** | **bytearray**| IdeaRS.OpenModel.OpenModelContainer serialized to xml | [optional] 
+ **project_id** | **str**| The unique identifier of the opened project in the ConnectionRestApi service to be updated. | 
+ **container_xml_file** | **bytearray**| IdeaRS.OpenModel.OpenModelContainer serialized to xml. | [optional] 
 
 ### Return type
 
@@ -497,8 +592,8 @@ For client instantiation instructions, refer to the [[README]](../README.md) doc
 ```python
 def update_from_iomExampleFunc(api_client):
     
-    project_id = 'project_id_example' # str | The unique identifier of the opened project in the ConnectionRestApi service to be updated
-    container_xml_file = None # bytearray | IdeaRS.OpenModel.OpenModelContainer serialized to xml (optional)
+    project_id = 'project_id_example' # str | The unique identifier of the opened project in the ConnectionRestApi service to be updated.
+    container_xml_file = None # bytearray | IdeaRS.OpenModel.OpenModelContainer serialized to xml. (optional)
 
     try:
         # Update the IDEA Connection project by [IdeaRS.OpenModel.OpenModelContainer](https://github.com/idea-statica/ideastatica-public/blob/main/src/IdeaRS.OpenModel/OpenModelContainer.cs)  (model and results).  IOM is passed in the body of the request as the xml string.  [IdeaRS.OpenModel.Tools.OpenModelContainerToXml](https://github.com/idea-statica/ideastatica-public/blob/main/src/IdeaRS.OpenModel/Tools.cs) should be used to generate the valid xml string
@@ -522,7 +617,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/3/projects/{projectId}/update-iom-file 
+> **POST** /api/5/projects/{projectId}/update-iom-file 
 
 ### Authorization
 
@@ -538,6 +633,10 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**401** | Unauthorized |  -  |
+**404** | Not Found |  -  |
+**422** | Unprocessable Content |  -  |
+**500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -545,15 +644,15 @@ No authorization required
 # **update_project_data**
 > ConProject update_project_data(project_id, con_project_data=con_project_data)
 
-Updates ConProjectData of project
+Updates ConProjectData of project.
 
 ### Parameters
 
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **project_id** | **str**|  | 
- **con_project_data** | [**ConProjectData**](ConProjectData.md)|  | [optional] 
+ **project_id** | **str**| The unique identifier of the opened project in the ConnectionRestApi service. | 
+ **con_project_data** | [**ConProjectData**](ConProjectData.md)| New project data to apply. The CountryCode field may keep the project&#39;s              current design code or switch it to one of ECEN, American, Canada, Australia, RUS, CHN, India or              HKG; switching to any other value of the enum is refused with 422. None keeps the current code. | [optional] 
 
 ### Return type
 
@@ -576,11 +675,11 @@ For client instantiation instructions, refer to the [[README]](../README.md) doc
 ```python
 def update_project_dataExampleFunc(api_client):
     
-    project_id = 'project_id_example' # str | 
-    con_project_data = ideastatica_connection_api.ConProjectData() # ConProjectData |  (optional)
+    project_id = 'project_id_example' # str | The unique identifier of the opened project in the ConnectionRestApi service.
+    con_project_data = ideastatica_connection_api.ConProjectData() # ConProjectData | New project data to apply. The CountryCode field may keep the project's              current design code or switch it to one of ECEN, American, Canada, Australia, RUS, CHN, India or              HKG; switching to any other value of the enum is refused with 422. None keeps the current code. (optional)
 
     try:
-        # Updates ConProjectData of project
+        # Updates ConProjectData of project.
         api_response = api_client.project.update_project_data(project_id, con_project_data=con_project_data)
         print("The response of ProjectApi->update_project_data:\n")
         pprint(api_response)
@@ -601,7 +700,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **PUT** /api/3/projects/{projectId} 
+> **PUT** /api/5/projects/{projectId} 
 
 ### Authorization
 
@@ -609,7 +708,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: application/json
+ - **Content-Type**: application/json-patch+json, application/json, text/json, application/*+json
  - **Accept**: application/json
 
 ### HTTP response details
@@ -617,6 +716,10 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**401** | Unauthorized |  -  |
+**404** | Not Found |  -  |
+**422** | Unprocessable Content |  -  |
+**500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

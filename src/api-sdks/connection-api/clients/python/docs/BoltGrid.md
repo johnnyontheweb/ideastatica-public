@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **shear_in_thread** | **bool** | Indicates, whether a shear plane is in the thread of a bolt. | [optional] 
 **bolt_interaction** | [**BoltShearType**](BoltShearType.md) |  | [optional] 
 **bolt_assembly** | [**ReferenceElement**](ReferenceElement.md) |  | [optional] 
+**slotted_holes** | [**List[SlottedHole]**](SlottedHole.md) | Slotted holes of grid positions per connected plate. Null or missing entry means a round hole. | [optional] 
 **origin** | [**Point3D**](Point3D.md) |  | [optional] 
 **axis_x** | [**Vector3D**](Vector3D.md) |  | [optional] 
 **axis_y** | [**Vector3D**](Vector3D.md) |  | [optional] 
@@ -16,6 +17,7 @@ Name | Type | Description | Notes
 **connected_parts** | [**List[ReferenceElement]**](ReferenceElement.md) | List of the connected parts | [optional] 
 **name** | **str** | Name | [optional] 
 **length** | **float** | Length | [optional] 
+**original_model_id** | **str** | Get or set the identification in the original model  In the case of the imported connection from another application | [optional] 
 **id** | **int** | Element Id | [optional] 
 
 ## Example

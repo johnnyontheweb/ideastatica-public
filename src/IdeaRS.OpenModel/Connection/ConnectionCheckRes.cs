@@ -111,7 +111,10 @@ namespace IdeaRS.OpenModel.Connection
 		public List<CheckResConcreteBlock> CheckResConcreteBlock { get; set; }
 
 		/// <summary>
-		/// List of results of buckling analysis
+		/// Results of the linear buckling analysis - one row per buckling mode and load case,
+		/// so <see cref="BucklingRes.Shape"/> repeats for every load case. The critical buckling factor
+		/// of the connection is the minimal positive <see cref="BucklingRes.Factor"/> in the list
+		/// (also reported as the Buckling row of <see cref="CheckResSummary"/>)
 		/// </summary>
 		[DataMember]
 		public List<BucklingRes> BucklingResults { get; set; }
@@ -198,7 +201,15 @@ namespace IdeaRS.OpenModel.Connection
 	}
 
 	/// <summary>
-	/// Check value for Bolts
+	/// Check value for Bolts.
+	/// <para>
+	/// <strong>Bolt identification:</strong> Bolt identifiers (used as dictionary keys in raw CBFEM results
+	/// and reflected in <see cref="Name"/>) are opaque internal solver identifiers. They may start at any number,
+	/// are not necessarily sequential, and may contain gaps. When a bolt group is exploded or bolt positions
+	/// are modified, the identifiers may shift. Do not perform arithmetic on bolt identifiers or assume
+	/// they correspond to a zero-based or one-based index. To map bolts to sequential positions,
+	/// sort the bolt keys numerically and use the resulting order.
+	/// </para>
 	/// </summary>
 	[XmlRootAttribute(ElementName = "CheckResBolt", IsNullable = false)]
 	[Serializable]
@@ -206,7 +217,8 @@ namespace IdeaRS.OpenModel.Connection
 	public class CheckResBolt
 	{
 		/// <summary>
-		/// Name
+		/// Name of the bolt (e.g., "B15"). The numeric suffix is an opaque CBFEM solver identifier —
+		/// it may not start at 1 and may not be sequential. See <see cref="CheckResBolt"/> remarks for details.
 		/// </summary>
 		[DataMember]
 		public string Name { get; set; }
@@ -226,6 +238,7 @@ namespace IdeaRS.OpenModel.Connection
 		/// <summary>
 		/// Id of Load Case
 		/// </summary>
+		[DataMember]
 		public int LoadCaseId { get; set; }
 	}
 
@@ -258,6 +271,7 @@ namespace IdeaRS.OpenModel.Connection
 		/// <summary>
 		/// Id of Load Case
 		/// </summary>
+		[DataMember]
 		public int LoadCaseId { get; set; }
 	}
 
@@ -327,7 +341,8 @@ namespace IdeaRS.OpenModel.Connection
 		public int Id { get; set; }
 
 		/// <summary>
-		/// Unity Check Stress
+		/// Unity Check Stress. NaN when the weld has no computed stress utilisation,
+		/// see <see cref="IsFullStrength"/>
 		/// </summary>
 		[DataMember]
 		public double UnityCheck { get; set; }
@@ -337,6 +352,17 @@ namespace IdeaRS.OpenModel.Connection
 		/// </summary>
 		[DataMember]
 		public bool CheckStatus { get; set; }
+
+		/// <summary>
+		/// True when the check does not rate this weld by a stress utilisation, so its check is
+		/// satisfied by definition. Set for full-penetration butt welds assumed as strong as the parent
+		/// metal (a CJP weld set to be checked is rated like a fillet or PJP weld instead) and for any weld
+		/// placed edge-to-edge - despite the name, the latter includes fillet welds, so this flag is not a
+		/// statement that the weld develops the capacity of the connected plates. <see cref="UnityCheck"/>
+		/// is NaN and <see cref="CheckStatus"/> is true in that case
+		/// </summary>
+		[DataMember]
+		public bool IsFullStrength { get; set; }
 
 		/// <summary>
 		/// Id of Load Case
@@ -364,7 +390,9 @@ namespace IdeaRS.OpenModel.Connection
 		public int LoadCaseId { get; set; }
 
 		/// <summary>
-		/// Shape lc calculated by solver
+		/// Index of the buckling mode within its load case. Mode indices restart for every load case
+		/// and the same index in two load cases is not guaranteed to be the same physical buckling
+		/// shape - matching shapes across load cases requires a visual inspection in the application
 		/// </summary>
 		[DataMember]
 		public int Shape { get; set; }

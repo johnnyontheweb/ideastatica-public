@@ -8,7 +8,7 @@ namespace IdeaStatiCa.ConnectionApi
 	/// Client for accessing IdeaStatiCa.ConnectionRestApi
 	/// </summary>
 	public interface IConnectionApiClient : IApiClient
-#if NETSTANDARD2_1_OR_GREATER
+#if NETSTANDARD2_1_OR_GREATER || NET5_0_OR_GREATER
 		, IAsyncDisposable
 #endif
 	{
@@ -33,14 +33,14 @@ namespace IdeaStatiCa.ConnectionApi
 		ICalculationApiAsync Calculation { get; }
 
 		/// <summary>
+		/// Get CalculationJobs API (asynchronous calculation jobs - start, poll, cancel)
+		/// </summary>
+		ICalculationJobsApiAsync CalculationJobs { get; }
+
+		/// <summary>
 		/// Get Connection API
 		/// </summary>
 		IConnectionApiAsync Connection { get; }
-
-		/// <summary>
-		/// Get ConnectionLibrary API
-		/// </summary>
-		IConnectionLibraryApiAsync ConnectionLibrary { get; }
 
 		/// <summary>
 		/// Get Export API
@@ -101,5 +101,10 @@ namespace IdeaStatiCa.ConnectionApi
 		/// Get Settings API
 		/// </summary>
 		ISettingsApiAsync Settings { get; }
+
+		/// <summary>
+		/// Gets the API extension for managing connection libraries.
+		/// </summary>
+		IConnectionLibraryApiExt ConnectionLibrary { get; }
 	}
 }

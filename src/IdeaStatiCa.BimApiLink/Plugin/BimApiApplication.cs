@@ -1,11 +1,11 @@
 ﻿using IdeaRS.OpenModel;
+using IdeaStatiCa.BimApi;
 using IdeaStatiCa.BimApiLink.Hooks;
 using IdeaStatiCa.BimApiLink.Identifiers;
 using IdeaStatiCa.BimApiLink.Importers;
 using IdeaStatiCa.BimApiLink.Persistence;
 using IdeaStatiCa.BimApiLink.Plugin;
 using IdeaStatiCa.BimApiLink.Scoping;
-using IdeaStatiCa.BimApi;
 using IdeaStatiCa.BimImporter;
 using IdeaStatiCa.Plugin;
 using System;
@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 
 namespace IdeaStatiCa.BimApiLink
 {
-	public abstract class BimApiApplication : ApplicationBIM
+	public abstract class BimApiApplication : ApplicationBIM, IBimIdMapAccess
 	{
 		private readonly IProject _project;
 		private readonly IProjectStorage _projectStorage;
@@ -40,7 +40,7 @@ namespace IdeaStatiCa.BimApiLink
 			IScopeHook scopeHook,
 			IBimUserDataSource userDataSource,
 			TaskScheduler taskScheduler,
-			bool highlightSelection = true):
+			bool highlightSelection = true) :
 			base(pluginLogger)
 		{
 			ApplicationName = applicationName;
@@ -59,7 +59,7 @@ namespace IdeaStatiCa.BimApiLink
 
 		public override void ActivateInBIM(List<BIMItemId> items)
 		{
-			if (_highlightSelection) 
+			if (_highlightSelection)
 			{
 				Task task = Task.Factory.StartNew(() =>
 				{
@@ -70,7 +70,7 @@ namespace IdeaStatiCa.BimApiLink
 				_taskScheduler);
 
 				task.GetAwaiter().GetResult();
-			}					
+			}
 		}
 
 		protected virtual void ActivateMethod(List<BIMItemId> items)
@@ -95,15 +95,29 @@ namespace IdeaStatiCa.BimApiLink
 		public override bool IsDataUpToDate()
 			=> _projectStorage.IsValid();
 
+		public IReadOnlyCollection<(int IomId, string SourceIdToken)> ExportIdMap()
+			=> (_project as IBimIdMapAccess)?.ExportIdMap() ?? Array.Empty<(int, string)>();
+
+		public void ImportIdMap(IEnumerable<(int IomId, string SourceIdToken)> entries)
+			=> (_project as IBimIdMapAccess)?.ImportIdMap(entries);
+
 		protected override ModelBIM ImportActive(CountryCode countryCode, RequestedItemsType requestedType)
 		{
 			Task<ModelBIM> task = Task.Factory.StartNew(() =>
 			{
-				_logger.LogEventInformation(new BimConnectionsImportEvent(
-					   ApplicationName,
-					   Enum.GetName(typeof(RequestedItemsType), requestedType),
-					   Enum.GetName(typeof(CountryCode), countryCode))
-					);
+				try
+				{
+					_logger.LogEventInformation(new BimConnectionsImportEvent(
+						   ApplicationName,
+						   Enum.GetName(typeof(RequestedItemsType), requestedType),
+						   Enum.GetName(typeof(CountryCode), countryCode))
+						);
+				}
+				catch (Exception ex)
+				{
+					_logger.LogWarning("LogEventInformation failed", ex);
+				}
+
 				using (CreateScope(countryCode))
 				{
 					_pluginHook.EnterImport(countryCode);
@@ -133,15 +147,24 @@ namespace IdeaStatiCa.BimApiLink
 		{
 			Task<List<ModelBIM>> task = Task.Factory.StartNew(() =>
 			{
-				_logger.LogEventInformation(new BimConnectionsSynchronizeEvent(
+				try
+				{
+					_logger.LogEventInformation(new BimConnectionsSynchronizeEvent(
 					   ApplicationName,
 					   Enum.GetName(typeof(CountryCode), countryCode))
 					);
+				}
+				catch (Exception ex)
+				{
+					_logger.LogWarning("LogEventInformation failed", ex);
+				}
+
 				using (CreateScope(countryCode))
 				{
 					_pluginHook.EnterImport(countryCode);
 					try
 					{
+						(_pluginHook as ISynchronizationHook)?.EnterSynchronization(GetMembers(items));
 						return Synchronize(countryCode, items);
 					}
 					finally
@@ -164,6 +187,30 @@ namespace IdeaStatiCa.BimApiLink
 		protected abstract ModelBIM ImportSelection(CountryCode countryCode, RequestedItemsType requestedType);
 
 		protected abstract List<ModelBIM> Synchronize(CountryCode countryCode, List<BIMItemsGroup> items);
+
+		private List<Identifier<IIdeaMember1D>> GetMembers(List<BIMItemsGroup> groups)
+		{
+			return groups
+				.SelectMany(x => x.Items)
+				.Where(x => x.Type == BIMItemType.Member)
+				.Select(x => GetPersistenceTokenOrNull(x.Id))
+				.OfType<Identifier<IIdeaMember1D>>()
+				.Distinct()
+				.ToList();
+		}
+
+		private IIdeaPersistenceToken GetPersistenceTokenOrNull(int iomId)
+		{
+			// the project throws for an id with no stored token; the synchronization skips such an item the same way
+			try
+			{
+				return _project.GetPersistenceToken(iomId);
+			}
+			catch (KeyNotFoundException)
+			{
+				return null;
+			}
+		}
 
 		private void ImportFinished()
 			=> _projectStorage.Save();

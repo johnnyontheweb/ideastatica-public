@@ -1,5 +1,6 @@
 ﻿using IdeaRS.OpenModel;
 using IdeaStatiCa.BimApiLink.Plugin;
+using IdeaStatiCa.BimImporter;
 using IdeaStatiCa.Plugin;
 using System;
 using System.Collections.Generic;
@@ -8,7 +9,9 @@ using System.Threading.Tasks;
 
 namespace IdeaStatiCa.BimApiLink
 {
-	internal class ApplicationBimRunnable : IApplicationBimRunnable
+	// Also forwards IBimIdMapAccess so a hub link that receives this runnable (via BimLink.Create) can still
+	// export/re-seed the native-to-IOM id map (BIM Link Hub sync). The wrapped app (a BimApiApplication) owns the map.
+	internal class ApplicationBimRunnable : IApplicationBimRunnable, IBimIdMapAccess
 	{
 		private readonly IApplicationBIM _app;
 		private readonly IBimHostingFactory _bimHostingFactory;
@@ -16,6 +19,7 @@ namespace IdeaStatiCa.BimApiLink
 		private readonly string _name;
 		private readonly string _ideaStatiCaPath;
 		private readonly string _projectPath;
+		private readonly string _ideaStatiCaArguments;
 
 		internal ApplicationBimRunnable(
 			IApplicationBIM app,
@@ -23,7 +27,8 @@ namespace IdeaStatiCa.BimApiLink
 			IPluginLogger logger,
 			string name,
 			string ideaStatiCaPath,
-			string projectPath)
+			string projectPath,
+			string ideaStatiCaArguments = null)
 		{
 			Debug.Assert(app != null);
 			Debug.Assert(bimHostingFactory != null);
@@ -38,6 +43,7 @@ namespace IdeaStatiCa.BimApiLink
 			_name = name;
 			_ideaStatiCaPath = ideaStatiCaPath;
 			_projectPath = projectPath;
+			_ideaStatiCaArguments = ideaStatiCaArguments;
 		}
 
 		public Task Run()
@@ -45,7 +51,8 @@ namespace IdeaStatiCa.BimApiLink
 			PluginFactory pluginFactory = new PluginFactory(
 				this,
 				_name,
-				_ideaStatiCaPath);
+				_ideaStatiCaPath,
+				_ideaStatiCaArguments);
 
 			IBIMPluginHosting pluginHosting = _bimHostingFactory.Create(pluginFactory, _logger);
 
@@ -83,5 +90,11 @@ namespace IdeaStatiCa.BimApiLink
 
 		public Task SelectAsync(List<BIMItemId> items)
 			=> _app.SelectAsync(items);
+
+		public IReadOnlyCollection<(int IomId, string SourceIdToken)> ExportIdMap()
+			=> (_app as IBimIdMapAccess)?.ExportIdMap() ?? Array.Empty<(int, string)>();
+
+		public void ImportIdMap(IEnumerable<(int IomId, string SourceIdToken)> entries)
+			=> (_app as IBimIdMapAccess)?.ImportIdMap(entries);
 	}
 }

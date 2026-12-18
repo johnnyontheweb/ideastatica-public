@@ -1,4 +1,5 @@
-﻿using IdeaRS.OpenModel.Geometry3D;
+﻿using System;
+using IdeaRS.OpenModel.Geometry3D;
 using Newtonsoft.Json;
 
 namespace IdeaStatiCa.Api.Connection.Model
@@ -20,6 +21,32 @@ namespace IdeaStatiCa.Api.Connection.Model
 
 		public int? CrossSectionId { get; set; }
 
+		/// <summary>
+		/// Which end of the member is connected in the joint.
+		/// Combined with <see cref="ConMemberPosition.AxisX"/>, this disambiguates the two halves
+		/// of a through-column that share the same axis but join the connection from opposite sides.
+		/// </summary>
+		public ConMemberConnectedByEnum ConnectedBy { get; set; }
+
+		/// <summary>
+		/// Normalised position of the joint along the member's reference line:
+		/// <c>0</c> = begin, <c>1</c> = end.
+		/// </summary>
+		/// <remarks>
+		/// Back-compatibility shim over <see cref="ConnectedBy"/>. Only the two endpoints are
+		/// representable now (<c>Begin</c>/<c>End</c>): a set value of <c>0.5</c> or any value
+		/// below <c>0.5</c> maps to <see cref="ConMemberConnectedByEnum.Begin"/>, so the former
+		/// through-member (<c>0.5</c>) case no longer round-trips. Not serialized;
+		/// <see cref="ConnectedBy"/> is the wire contract.
+		/// </remarks>
+		[Obsolete("Use " + nameof(ConnectedBy) + " instead. PositionOnRefLine will be removed in a future version.")]
+		[JsonIgnore]
+		public double PositionOnRefLine
+		{
+			get => ConnectedBy == ConMemberConnectedByEnum.End ? 1.0 : 0.0;
+			set => ConnectedBy = value >= 0.5 ? ConMemberConnectedByEnum.End : ConMemberConnectedByEnum.Begin;
+		}
+
 		public bool? MirrorY { get; set; }
 
 		public bool? MirrorZ { get; set; }
@@ -30,11 +57,42 @@ namespace IdeaStatiCa.Api.Connection.Model
 
 		public ConMemberModel Model { get; set; }
 
+		public ConStiffnessAnalysis StiffnessAnalysis { get; set; }
 	}
 
 	public class ConMemberModel
 	{
-		public string ModelType { get; set; }
+		public ConMemberModelTypeEnum ModelTypeEnum { get; set; }
+
+		/// <summary>
+		/// Analysis model type as a string. Getter returns the <see cref="ModelTypeEnum"/> name;
+		/// setter accepts the legacy labels <c>N-Vy-Vz-Mx-My-Mz</c>, <c>N-Vz-My</c>,
+		/// <c>N-Vy-Mz</c>, <c>N-Vy-Vz</c> and throws <see cref="ArgumentException"/> for anything else.
+		/// </summary>
+		/// <remarks>
+		/// Back-compatibility shim over <see cref="ModelTypeEnum"/>. Not serialized;
+		/// <see cref="ModelTypeEnum"/> is the wire contract.
+		/// </remarks>
+		[Obsolete("Use " + nameof(ModelTypeEnum) + " instead. ModelType (string) will be removed in a future version.")]
+		[JsonIgnore]
+		public string ModelType
+		{
+			get => ModelTypeEnum.ToString();
+			set
+			{
+				switch (value)
+				{
+					case "N-Vy-Vz-Mx-My-Mz": ModelTypeEnum = ConMemberModelTypeEnum.LoadedInXYZ; break;
+					case "N-Vz-My": ModelTypeEnum = ConMemberModelTypeEnum.LoadedInXZ; break;
+					case "N-Vy-Mz": ModelTypeEnum = ConMemberModelTypeEnum.LoadedInXY; break;
+					case "N-Vy-Vz": ModelTypeEnum = ConMemberModelTypeEnum.LoadedInXYZ_NoBending; break;
+					default:
+						throw new ArgumentException(
+							$"'{value}' is not a valid ModelType. Expected one of: N-Vy-Vz-Mx-My-Mz, N-Vz-My, N-Vy-Mz, N-Vy-Vz.",
+							nameof(value));
+				}
+			}
+		}
 
 		public ConMemberForcesInEnum ForcesIn { get; set; }
 
@@ -54,20 +112,60 @@ namespace IdeaStatiCa.Api.Connection.Model
 
 	public class ConMemberPlate
 	{
+		/// <summary>
+		/// The member the plate belongs to. On <c>alignedPlate</c> this must be the member being
+		/// positioned - only <c>relatedPlate</c> may name another member - and omitting it (0) means that
+		/// member, which is how an alignment is set on a POST that has not been assigned an id yet.
+		/// </summary>
 		public int MemberId { get; set; }
 
-		public ConMemberPlatePartTypeEnum PartType { get; set; }		
+		public ConMemberPlatePartTypeEnum PartType { get; set; }
+
+		/// <summary>
+		/// Which plate of <see cref="PartType"/> is meant when the member has several - a box member has
+		/// two webs. 1-based, matching the number the desktop shows ("Web 1", "Web 2").
+		/// Omit to take the first plate of that part type.
+		/// </summary>
+		[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+		public int? PartTypeSequence { get; set; }
 	}
 
 	public class ConMemberPosition
 	{
 		public ConMemberPlacementDefinitionTypeEnum DefinedBy { get; set; }
 
-		// for 3D vector
+		/// <summary>
+		/// Resolved global-frame origin of the member's local coordinate system.
+		/// Populated by the server for every member regardless of <see cref="DefinedBy"/>.
+		/// </summary>
 		[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-		public Vector3D AxisX { get; set; } = null;
+		public Vector3D Origin { get; set; }
 
-		// for Rotations
+		/// <summary>
+		/// Resolved global-frame X axis of the member's local coordinate system
+		/// (the reference-line direction, from BEGIN toward END).
+		/// Populated by the server for every member regardless of <see cref="DefinedBy"/>;
+		/// previously was null for members placed via
+		/// <see cref="ConMemberPlacementDefinitionTypeEnum.RotationsOfX"/>.
+		/// </summary>
+		[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+		public Vector3D AxisX { get; set; }
+
+		/// <summary>
+		/// Resolved global-frame Y axis of the member's local coordinate system
+		/// (cross-section rotation about <see cref="AxisX"/>). Determines which physical face
+		/// "Top flange 1" / "Bottom flange 1" map to on the host's box cross-section.
+		/// </summary>
+		[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+		public Vector3D AxisY { get; set; }
+
+		/// <summary>
+		/// Resolved global-frame Z axis of the member's local coordinate system.
+		/// </summary>
+		[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+		public Vector3D AxisZ { get; set; }
+
+		// Original placement parameters (preserved for round-trip POST/PUT):
 
 		// alpha
 		[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
@@ -95,64 +193,12 @@ namespace IdeaStatiCa.Api.Connection.Model
 		public ConAlignedPlate RelatedPlate { get; set; }
 	}
 
-	public enum ConAlignedPlateSideCodeEnum : int
+	public class ConStiffnessAnalysis
 	{
-		Default = 0,
-		LowerSide = 1,
-		UpperSide = 2,
-		BothSides = 3,
-		Center = 4
-	}
+		[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+		public double? TheoreticalLengthZ { get; set; }
 
-	public enum ConMemberForcesInEnum
-	{
-		Position = 0,
-		Node = 1,
-		Bolts = 2,
-		SelectedMemberFace = 3,
-	}
-
-	public enum ConMemberPlacementDefinitionTypeEnum
-	{
-		None = 0,
-		DirectionVector = 1,
-		RotationsOfX = 2,
-		Lcs,
-	}
-
-	public enum ConMemberAlignmentTypeEnum
-	{
-		None,
-		ToMemberPlate,
-		ToMemberPlateRotateThenTranslate,
-	}
-
-	public enum ConMemberPlatePartTypeEnum : int
-	{
-		NotSpecified = 0,
-		TopFlange = 1,
-		BottomFlange = 2,
-		Web = 4,
-		BasePlate = 8,
-		EndPlate = 16,
-		PlateWidener = 32,
-		Stiffener = 64,
-		Rib = 128,
-		GussetPlate = 256,
-		FinPlate = 512,
-		Flange = 1024,
-		CssArcSegment = 2048,
-		IsStub = 4096,
-		Splice = 8192,
-		TonguePlate = 16384,
-		LidPlate = 32768,
-		GeneralPlate = 65536,
-		Doubler = GeneralPlate * 2,
-		EndPlateOnFlanges = Doubler * 2,
-		BackingPlate = EndPlateOnFlanges * 2,
-		InsertedPlate = BackingPlate * 2,
-		IsNegative = InsertedPlate * 2,
-		BothFlanges = 3,
-		AllCssParts = 7
+		[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+		public double? TheoreticalLengthY { get; set; }
 	}
 }

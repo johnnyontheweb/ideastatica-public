@@ -2,14 +2,14 @@
 
 | Method  | Description |
 |--------|-------------|
-| [**GetDataScene3DAsync**](PresentationApi.md#getdatascene3dasync) | Returns data for scene3D |
-| [**GetDataScene3DTextAsync**](PresentationApi.md#getdatascene3dtextasync) | Return serialized data for scene3D in json format |
+| [**GetDataScene3DAsync**](PresentationApi.md#getdatascene3dasync) | Returns data for Scene3D visualization. |
+| [**GetDataScene3DTextAsync**](PresentationApi.md#getdatascene3dtextasync) | Returns serialized data for Scene3D in JSON format. |
 
 <a id="getdatascene3d"></a>
 ## **GetDataScene3DAsync**
 > **DrawData GetDataScene3DAsync (Guid projectId, int connectionId)**
 
-Returns data for scene3D
+Returns data for Scene3D visualization.
 
 
 
@@ -17,8 +17,8 @@ Returns data for scene3D
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** | The unique identifier of the open project in the ConnectionRestApi service |  |
-| **connectionId** | **int** | Id of the connection to be presented to scene3D |  |
+| **projectId** | **Guid** | The unique identifier of the opened project in the ConnectionRestApi service. |  |
+| **connectionId** | **int** | The ID of the connection to be presented in Scene3D. |  |
 
 ### Return type
 
@@ -44,7 +44,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -56,11 +56,11 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    connectionId = 56;  // int | Id of the connection to be presented to scene3D
+                    connectionId = 56;  // int | The ID of the connection to be presented in Scene3D.
 
                     try
                     {
-                        // Returns data for scene3D
+                        // Returns data for Scene3D visualization.
                         DrawData result = await conClient.Presentation.GetDataScene3DAsync(projectId, connectionId);
                         Debug.WriteLine(result);
                     }
@@ -93,7 +93,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/projects/{projectId}/connections/{connectionId}/presentations 
+> **GET** /api/5/projects/{projectId}/connections/{connectionId}/presentations 
 
 #### Using the GetDataScene3DWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -101,7 +101,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Returns data for scene3D
+    // Returns data for Scene3D visualization.
     ApiResponse<DrawData> response = conClient.Presentation.GetDataScene3DWithHttpInfo(projectId, connectionId);
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -129,6 +129,9 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -136,7 +139,7 @@ No authorization required
 ## **GetDataScene3DTextAsync**
 > **string GetDataScene3DTextAsync (Guid projectId, int connectionId)**
 
-Return serialized data for scene3D in json format
+Returns serialized data for Scene3D in JSON format.
 
 
 
@@ -144,8 +147,8 @@ Return serialized data for scene3D in json format
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** |  |  |
-| **connectionId** | **int** |  |  |
+| **projectId** | **Guid** | The unique identifier of the opened project. |  |
+| **connectionId** | **int** | The ID of the connection to be presented. |  |
 
 ### Return type
 
@@ -171,7 +174,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -183,11 +186,11 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    connectionId = 56;  // int | 
+                    connectionId = 56;  // int | The ID of the connection to be presented.
 
                     try
                     {
-                        // Return serialized data for scene3D in json format
+                        // Returns serialized data for Scene3D in JSON format.
                         string result = await conClient.Presentation.GetDataScene3DTextAsync(projectId, connectionId);
                         Debug.WriteLine(result);
                     }
@@ -220,7 +223,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/projects/{projectId}/connections/{connectionId}/presentations/text 
+> **GET** /api/5/projects/{projectId}/connections/{connectionId}/presentations/text 
 
 #### Using the GetDataScene3DTextWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -228,7 +231,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Return serialized data for scene3D in json format
+    // Returns serialized data for Scene3D in JSON format.
     ApiResponse<string> response = conClient.Presentation.GetDataScene3DTextWithHttpInfo(projectId, connectionId);
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -249,13 +252,16 @@ No authorization required
 #### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: text/plain, application/json
+ - **Accept**: text/plain
 
 
 #### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

@@ -1,9 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Runtime.Serialization;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace IdeaRS.OpenModel.Parameters
 {
@@ -36,6 +32,11 @@ namespace IdeaRS.OpenModel.Parameters
 		/// Bevel weld
 		/// </summary>
 		Bevel,
+
+		/// <summary>
+		/// Partial joint penetration groove weld. Offered only where the design code allows it
+		/// </summary>
+		PJP,
 	}
 
 	/// <summary>

@@ -4,23 +4,23 @@ All URIs are relative to *http://localhost*
 
 Method | Description
 ------------- | -------------
-[**get_data_scene3_d**](PresentationApi.md#get_data_scene3_d) | Returns data for scene3D
-[**get_data_scene3_d_text**](PresentationApi.md#get_data_scene3_d_text) | Return serialized data for scene3D in json format
+[**get_data_scene3_d**](PresentationApi.md#get_data_scene3_d) | Returns data for Scene3D visualization.
+[**get_data_scene3_d_text**](PresentationApi.md#get_data_scene3_d_text) | Returns serialized data for Scene3D in JSON format.
 
 
 <a id="get_data_scene3_d"></a>
 # **get_data_scene3_d**
 > DrawData get_data_scene3_d(project_id, connection_id)
 
-Returns data for scene3D
+Returns data for Scene3D visualization.
 
 ### Parameters
 
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **project_id** | **str**| The unique identifier of the open project in the ConnectionRestApi service | 
- **connection_id** | **int**| Id of the connection to be presented to scene3D | 
+ **project_id** | **str**| The unique identifier of the opened project in the ConnectionRestApi service. | 
+ **connection_id** | **int**| The ID of the connection to be presented in Scene3D. | 
 
 ### Return type
 
@@ -42,11 +42,11 @@ For client instantiation instructions, refer to the [[README]](../README.md) doc
 ```python
 def get_data_scene3_dExampleFunc(api_client):
     
-    project_id = 'project_id_example' # str | The unique identifier of the open project in the ConnectionRestApi service
-    connection_id = 56 # int | Id of the connection to be presented to scene3D
+    project_id = 'project_id_example' # str | The unique identifier of the opened project in the ConnectionRestApi service.
+    connection_id = 56 # int | The ID of the connection to be presented in Scene3D.
 
     try:
-        # Returns data for scene3D
+        # Returns data for Scene3D visualization.
         api_response = api_client.presentation.get_data_scene3_d(project_id, connection_id)
         print("The response of PresentationApi->get_data_scene3_d:\n")
         pprint(api_response)
@@ -67,7 +67,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/projects/{projectId}/connections/{connectionId}/presentations 
+> **GET** /api/5/projects/{projectId}/connections/{connectionId}/presentations 
 
 ### Authorization
 
@@ -83,6 +83,9 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**401** | Unauthorized |  -  |
+**404** | Not Found |  -  |
+**500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -90,15 +93,15 @@ No authorization required
 # **get_data_scene3_d_text**
 > str get_data_scene3_d_text(project_id, connection_id)
 
-Return serialized data for scene3D in json format
+Returns serialized data for Scene3D in JSON format.
 
 ### Parameters
 
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **project_id** | **str**|  | 
- **connection_id** | **int**|  | 
+ **project_id** | **str**| The unique identifier of the opened project. | 
+ **connection_id** | **int**| The ID of the connection to be presented. | 
 
 ### Return type
 
@@ -119,11 +122,11 @@ For client instantiation instructions, refer to the [[README]](../README.md) doc
 ```python
 def get_data_scene3_d_textExampleFunc(api_client):
     
-    project_id = 'project_id_example' # str | 
-    connection_id = 56 # int | 
+    project_id = 'project_id_example' # str | The unique identifier of the opened project.
+    connection_id = 56 # int | The ID of the connection to be presented.
 
     try:
-        # Return serialized data for scene3D in json format
+        # Returns serialized data for Scene3D in JSON format.
         api_response = api_client.presentation.get_data_scene3_d_text(project_id, connection_id)
         print("The response of PresentationApi->get_data_scene3_d_text:\n")
         pprint(api_response)
@@ -144,7 +147,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/projects/{projectId}/connections/{connectionId}/presentations/text 
+> **GET** /api/5/projects/{projectId}/connections/{connectionId}/presentations/text 
 
 ### Authorization
 
@@ -153,13 +156,16 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: text/plain, application/json
+ - **Accept**: text/plain
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**401** | Unauthorized |  -  |
+**404** | Not Found |  -  |
+**500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

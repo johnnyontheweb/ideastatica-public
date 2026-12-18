@@ -4,15 +4,15 @@ All URIs are relative to *http://localhost*
 
 Method | Description
 ------------- | -------------
-[**connect_client**](ClientApi.md#connect_client) | Connect a client to the ConnectionRestApi service. Method returns a unique identifier of the client.
-[**get_version**](ClientApi.md#get_version) | Get the IdeaStatica version
+[**connect_client**](ClientApi.md#connect_client) | Connects a client to the ConnectionRestApi service and returns a unique identifier for the client.
+[**get_version**](ClientApi.md#get_version) | Gets the IdeaStatica API assembly version.
 
 
 <a id="connect_client"></a>
 # **connect_client**
 > str connect_client()
 
-Connect a client to the ConnectionRestApi service. Method returns a unique identifier of the client.
+Connects a client to the ConnectionRestApi service and returns a unique identifier for the client.
 
 ### Parameters
 
@@ -39,7 +39,7 @@ def connect_clientExampleFunc(api_client):
     
 
     try:
-        # Connect a client to the ConnectionRestApi service. Method returns a unique identifier of the client.
+        # Connects a client to the ConnectionRestApi service and returns a unique identifier for the client.
         api_response = api_client.client.connect_client()
         print("The response of ClientApi->connect_client:\n")
         pprint(api_response)
@@ -60,7 +60,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/clients/connect-client 
+> **GET** /api/5/clients/connect-client 
 
 ### Authorization
 
@@ -69,13 +69,14 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: text/plain, application/json
+ - **Accept**: text/plain
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -83,7 +84,7 @@ No authorization required
 # **get_version**
 > str get_version()
 
-Get the IdeaStatica version
+Gets the IdeaStatica API assembly version.
 
 ### Parameters
 
@@ -110,7 +111,7 @@ def get_versionExampleFunc(api_client):
     
 
     try:
-        # Get the IdeaStatica version
+        # Gets the IdeaStatica API assembly version.
         api_response = api_client.client.get_version()
         print("The response of ClientApi->get_version:\n")
         pprint(api_response)
@@ -131,7 +132,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/clients/idea-service-version 
+> **GET** /api/5/clients/idea-service-version 
 
 ### Authorization
 
@@ -147,6 +148,7 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | OK |  -  |
+**500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

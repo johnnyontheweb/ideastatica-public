@@ -32,6 +32,9 @@ namespace IdeaStatiCa.RcsApi
 		/// <inheritdoc cref="IRcsApiClient.Section"/>/
 		public ISectionApiAsync Section { get; private set; }
 
+		/// <inheritdoc cref="IRcsApiClient.Material"/>
+		public IMaterialApiAsync Material { get; private set; }
+
 
 		/// <summary>
 		/// 
@@ -70,6 +73,7 @@ namespace IdeaStatiCa.RcsApi
 			this.InternalForces = null;
 			this.Project = null;
 			this.Section = null;
+			this.Material = null;
 		}
 
 		private async Task<string> CreateClientAsync()
@@ -89,6 +93,7 @@ namespace IdeaStatiCa.RcsApi
 			this.InternalForces = new InternalForcesApi(calculationApi.Client, calculationApi.AsynchronousClient, configuration);
 			this.Project = new ProjectApiExt(this, calculationApi.Client, calculationApi.AsynchronousClient, configuration);
 			this.Section = new SectionApi(calculationApi.Client, calculationApi.AsynchronousClient, configuration);
+			this.Material = new MaterialApi(calculationApi.Client, calculationApi.AsynchronousClient, configuration);
 
 			return await Task.FromResult(string.Empty);
 		}
@@ -99,7 +104,8 @@ namespace IdeaStatiCa.RcsApi
 			{
 				if (disposing)
 				{
-					CloseAsync().Wait();
+					// perform destruction on the background task to avoid deadlock
+					Task.Run(() => CloseAsync()).Wait();
 				}
 
 				// TODO: free unmanaged resources (unmanaged objects) and override finalizer
@@ -128,7 +134,6 @@ namespace IdeaStatiCa.RcsApi
 		/// C# 8.0 and higher should use DisposeAsync
 		/// <see href="https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/implementing-disposeasync"/>
 		/// </summary>
-		[Obsolete("Use DisposeAsync")]
 		public void Dispose()
 		{
 			// Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method

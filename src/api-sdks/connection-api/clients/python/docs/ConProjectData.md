@@ -9,7 +9,8 @@ Name | Type | Description | Notes
 **description** | **str** |  | [optional] 
 **project_number** | **str** |  | [optional] 
 **author** | **str** |  | [optional] 
-**design_code** | **str** |  | [optional] 
+**country_code** | [**CountryCode**](CountryCode.md) |  | [optional] 
+**steel_edition** | [**ConSteelCodeEditionEnum**](ConSteelCodeEditionEnum.md) |  | [optional] 
 **var_date** | **datetime** |  | [optional] 
 
 ## Example

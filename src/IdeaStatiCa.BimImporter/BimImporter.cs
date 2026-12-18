@@ -111,7 +111,7 @@ namespace IdeaStatiCa.BimImporter
 			{
 				foreach (KeyValuePair<IIdeaNode, HashSet<IIdeaMember1D>> keyValue in GetConnections(selection.Members))
 				{
-					if (selection.Nodes.Contains(keyValue.Key) || keyValue.Value.Count >= 2)
+					if (selection.Nodes.Contains(keyValue.Key) || (_configuration.AutoCreateConnFromTwoMembers ? keyValue.Value.Count >= 2 : false))
 					{
 						Connection newConnection = Connection.FromNodeAndMembers(keyValue.Key, keyValue.Value);
 
@@ -236,6 +236,32 @@ namespace IdeaStatiCa.BimImporter
 			return CreateModelBIM(objects, bimItems, countryCode);
 		}
 
+		/// <inheritdoc cref="IBimImporter.ImportSubstructure"/>
+		/// <exception cref="ArgumentNullException">Throws when argument is null.</exception>
+		public ModelBIM ImportSubstructure(IEnumerable<IIdeaMember1D> members, CountryCode countryCode)
+		{
+			if (members is null)
+			{
+				throw new ArgumentNullException(nameof(members));
+			}
+
+			_remoteApp?.SendMessageLocalised(MessageSeverity.Info, LocalisedMessage.ImportingMembers);
+
+			List<IIdeaMember1D> importedMembers = members.Where(x => x != null).ToList();
+
+			// Map the members up front so they hold the model's leading IOM ids. The import maps a member only
+			// after the geometry it references, which would otherwise scatter them through the numbering.
+			foreach (IIdeaMember1D member in importedMembers)
+			{
+				_project.GetIomId(member);
+			}
+
+			return CreateModelBIM(
+				Enumerable.Empty<IIdeaObject>(),
+				importedMembers.Select(x => new Member(x)),
+				countryCode);
+		}
+
 		/// <inheritdoc cref="IBimImporter.ImportSelected"/>
 		/// <exception cref="InvalidOperationException">Throws if <see cref="IIdeaModel.GetSingleSelection"/> returns null arguments.</exception>
 		public List<ModelBIM> ImportSelected(List<BIMItemsGroup> selected, CountryCode countryCode)
@@ -287,7 +313,7 @@ namespace IdeaStatiCa.BimImporter
 
 				IIdeaNode node = objects
 					.OfType<IIdeaNode>()
-					.First();
+					.FirstOrDefault();
 
 				IEnumerable<IIdeaConnectionPoint> connectionPoints = objects.OfType<IIdeaConnectionPoint>();
 				List<Connection> connections = new List<Connection>();
@@ -305,7 +331,7 @@ namespace IdeaStatiCa.BimImporter
 						}
 					}
 				}
-				else
+				else if (node != null)
 				{
 					IEnumerable<IIdeaMember1D> members = objects.OfType<IIdeaMember1D>();
 
@@ -458,6 +484,6 @@ namespace IdeaStatiCa.BimImporter
 
 				yield return segment.EndNode;
 			}
-		}
+		}		
 	}
 }

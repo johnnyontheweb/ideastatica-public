@@ -2,14 +2,14 @@
 
 | Method  | Description |
 |--------|-------------|
-| [**ConnectClientAsync**](ClientApi.md#connectclientasync) | Connect a client to the ConnectionRestApi service. Method returns a unique identifier of the client. |
-| [**GetVersionAsync**](ClientApi.md#getversionasync) | Get the IdeaStatica version |
+| [**ConnectClientAsync**](ClientApi.md#connectclientasync) | Connects a client to the ConnectionRestApi service and returns a unique identifier for the client. |
+| [**GetVersionAsync**](ClientApi.md#getversionasync) | Gets the IdeaStatica API assembly version. |
 
 <a id="connectclient"></a>
 ## **ConnectClientAsync**
 > **string ConnectClientAsync ()**
 
-Connect a client to the ConnectionRestApi service. Method returns a unique identifier of the client.
+Connects a client to the ConnectionRestApi service and returns a unique identifier for the client.
 
 
 
@@ -39,7 +39,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -51,7 +51,7 @@ namespace Example
 
                     try
                     {
-                        // Connect a client to the ConnectionRestApi service. Method returns a unique identifier of the client.
+                        // Connects a client to the ConnectionRestApi service and returns a unique identifier for the client.
                         string result = await conClient.Client.ConnectClientAsync();
                         Debug.WriteLine(result);
                     }
@@ -83,7 +83,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/clients/connect-client 
+> **GET** /api/5/clients/connect-client 
 
 #### Using the ConnectClientWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -91,7 +91,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Connect a client to the ConnectionRestApi service. Method returns a unique identifier of the client.
+    // Connects a client to the ConnectionRestApi service and returns a unique identifier for the client.
     ApiResponse<string> response = conClient.Client.ConnectClientWithHttpInfo();
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -112,13 +112,14 @@ No authorization required
 #### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: text/plain, application/json
+ - **Accept**: text/plain
 
 
 #### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -126,7 +127,7 @@ No authorization required
 ## **GetVersionAsync**
 > **string GetVersionAsync ()**
 
-Get the IdeaStatica version
+Gets the IdeaStatica API assembly version.
 
 
 
@@ -156,7 +157,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -168,7 +169,7 @@ namespace Example
 
                     try
                     {
-                        // Get the IdeaStatica version
+                        // Gets the IdeaStatica API assembly version.
                         string result = await conClient.Client.GetVersionAsync();
                         Debug.WriteLine(result);
                     }
@@ -200,7 +201,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/clients/idea-service-version 
+> **GET** /api/5/clients/idea-service-version 
 
 #### Using the GetVersionWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -208,7 +209,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Get the IdeaStatica version
+    // Gets the IdeaStatica API assembly version.
     ApiResponse<string> response = conClient.Client.GetVersionWithHttpInfo();
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -236,6 +237,7 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

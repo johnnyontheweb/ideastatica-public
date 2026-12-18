@@ -7,11 +7,13 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **is_continuous** | **bool** |  | [optional] 
 **cross_section_id** | **int** |  | [optional] 
+**connected_by** | [**ConMemberConnectedByEnum**](ConMemberConnectedByEnum.md) |  | [optional] 
 **mirror_y** | **bool** |  | [optional] 
 **mirror_z** | **bool** |  | [optional] 
 **is_bearing** | **bool** |  | [optional] 
 **position** | [**ConMemberPosition**](ConMemberPosition.md) |  | [optional] 
 **model** | [**ConMemberModel**](ConMemberModel.md) |  | [optional] 
+**stiffness_analysis** | [**ConStiffnessAnalysis**](ConStiffnessAnalysis.md) |  | [optional] 
 **id** | **int** |  | [optional] 
 **name** | **str** |  | [optional] 
 **active** | **bool** |  | [optional] 

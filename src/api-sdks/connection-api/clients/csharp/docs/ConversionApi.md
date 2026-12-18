@@ -2,14 +2,14 @@
 
 | Method  | Description |
 |--------|-------------|
-| [**ChangeCodeAsync**](ConversionApi.md#changecodeasync) | Change design code of project. |
-| [**GetConversionMappingAsync**](ConversionApi.md#getconversionmappingasync) | Get default conversions for converting the project to different design code. |
+| [**ChangeCodeAsync**](ConversionApi.md#changecodeasync) | Changes the design code of the project. |
+| [**GetConversionMappingAsync**](ConversionApi.md#getconversionmappingasync) | Gets default conversion mappings for converting the project to a different design code. |
 
 <a id="changecode"></a>
 ## **ChangeCodeAsync**
-> **string ChangeCodeAsync (Guid projectId, ConConversionSettings conConversionSettings = null)**
+> **void ChangeCodeAsync (Guid projectId, ConConversionSettings conConversionSettings = null)**
 
-Change design code of project.
+Changes the design code of the project.
 
 
 
@@ -17,12 +17,12 @@ Change design code of project.
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** | The unique identifier of the opened project in the ConnectionRestApi service. (only ECEN projects are supported) |  |
-| **conConversionSettings** | [**ConConversionSettings**](ConConversionSettings.md) | Conversion table for materials in the project. (pairs &#39;ECEN MATERIAL&#39; -&gt; &#39;TARGET DESIGN CODE MATERIAL&#39;) | [optional]  |
+| **projectId** | **Guid** | The unique identifier of the opened project in the ConnectionRestApi service (only ECEN projects are supported). |  |
+| **conConversionSettings** | [**ConConversionSettings**](ConConversionSettings.md) | Conversion table for materials in the project (pairs &#39;ECEN MATERIAL&#39; to &#39;TARGET DESIGN CODE MATERIAL&#39;). | [optional]  |
 
 ### Return type
 
-**string**
+void (empty response body)
 
 ### Example
 
@@ -44,7 +44,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -56,13 +56,12 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    var conConversionSettings = new ConConversionSettings(); // ConConversionSettings | Conversion table for materials in the project. (pairs 'ECEN MATERIAL' -> 'TARGET DESIGN CODE MATERIAL') (optional) 
+                    var conConversionSettings = new ConConversionSettings(); // ConConversionSettings | Conversion table for materials in the project (pairs 'ECEN MATERIAL' to 'TARGET DESIGN CODE MATERIAL'). (optional) 
 
                     try
                     {
-                        // Change design code of project.
-                        string result = await conClient.Conversion.ChangeCodeAsync(projectId, conConversionSettings);
-                        Debug.WriteLine(result);
+                        // Changes the design code of the project.
+                        conClient.Conversion.ChangeCodeAsync(projectId, conConversionSettings);
                     }
                     catch (ApiException  e)
                     {
@@ -93,7 +92,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **POST** /api/3/projects/{projectId}/change-code 
+> **POST** /api/5/projects/{projectId}/change-code 
 
 #### Using the ChangeCodeWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -101,11 +100,8 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Change design code of project.
-    ApiResponse<string> response = conClient.Conversion.ChangeCodeWithHttpInfo(projectId, conConversionSettings);
-    Debug.Write("Status Code: " + response.StatusCode);
-    Debug.Write("Response Headers: " + response.Headers);
-    Debug.Write("Response Body: " + response.Data);
+    // Changes the design code of the project.
+    conClient.Conversion.ChangeCodeWithHttpInfo(projectId, conConversionSettings);
 }
 catch (ApiException e)
 {
@@ -128,7 +124,12 @@ No authorization required
 #### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-| **200** | OK |  -  |
+| **204** | No Content |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **422** | Unprocessable Content |  -  |
+| **500** | Internal Server Error |  -  |
+| **501** | Not Implemented |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -136,7 +137,7 @@ No authorization required
 ## **GetConversionMappingAsync**
 > **ConConversionSettings GetConversionMappingAsync (Guid projectId, CountryCode? countryCode = null)**
 
-Get default conversions for converting the project to different design code.
+Gets default conversion mappings for converting the project to a different design code.
 
 
 
@@ -144,8 +145,8 @@ Get default conversions for converting the project to different design code.
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** | The unique identifier of the opened project in the ConnectionRestApi service. (only ECEN design code is supported) |  |
-| **countryCode** | **CountryCode?** | Requested design code in the converted project. | [optional]  |
+| **projectId** | **Guid** | The unique identifier of the opened project in the ConnectionRestApi service (only ECEN design code is supported). |  |
+| **countryCode** | **CountryCode?** | The requested design code for the converted project. | [optional]  |
 
 ### Return type
 
@@ -171,7 +172,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -183,11 +184,11 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    countryCode = (CountryCode) "none";  // CountryCode? | Requested design code in the converted project. (optional) 
+                    countryCode = (CountryCode) "none";  // CountryCode? | The requested design code for the converted project. (optional) 
 
                     try
                     {
-                        // Get default conversions for converting the project to different design code.
+                        // Gets default conversion mappings for converting the project to a different design code.
                         ConConversionSettings result = await conClient.Conversion.GetConversionMappingAsync(projectId, countryCode);
                         Debug.WriteLine(result);
                     }
@@ -220,7 +221,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/projects/{projectId}/get-default-mapping 
+> **GET** /api/5/projects/{projectId}/get-default-mapping 
 
 #### Using the GetConversionMappingWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -228,7 +229,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Get default conversions for converting the project to different design code.
+    // Gets default conversion mappings for converting the project to a different design code.
     ApiResponse<ConConversionSettings> response = conClient.Conversion.GetConversionMappingWithHttpInfo(projectId, countryCode);
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -256,6 +257,11 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **422** | Unprocessable Content |  -  |
+| **500** | Internal Server Error |  -  |
+| **501** | Not Implemented |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

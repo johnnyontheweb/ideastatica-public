@@ -2,14 +2,14 @@
 
 | Method  | Description |
 |--------|-------------|
-| [**GetSettingsAsync**](SettingsApi.md#getsettingsasync) | Get setting values |
-| [**UpdateSettingsAsync**](SettingsApi.md#updatesettingsasync) | Update one or multiple setting values |
+| [**GetSettingsAsync**](SettingsApi.md#getsettingsasync) | Gets setting values for the project. |
+| [**UpdateSettingsAsync**](SettingsApi.md#updatesettingsasync) | Updates one or multiple setting values in the project. |
 
 <a id="getsettings"></a>
 ## **GetSettingsAsync**
 > **Dictionary&lt;string, Object&gt; GetSettingsAsync (Guid projectId, string search = null)**
 
-Get setting values
+Gets setting values for the project.
 
 
 
@@ -17,8 +17,8 @@ Get setting values
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** | Project Id |  |
-| **search** | **string** | Optional parameter to search keywords in settings | [optional]  |
+| **projectId** | **Guid** | The unique identifier of the project. |  |
+| **search** | **string** | Optional parameter to search for keywords in settings. | [optional]  |
 
 ### Return type
 
@@ -44,7 +44,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -56,11 +56,11 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    search = "search_example";  // string | Optional parameter to search keywords in settings (optional) 
+                    search = "search_example";  // string | Optional parameter to search for keywords in settings. (optional) 
 
                     try
                     {
-                        // Get setting values
+                        // Gets setting values for the project.
                         Dictionary<string, Object> result = await conClient.Settings.GetSettingsAsync(projectId, search);
                         Debug.WriteLine(result);
                     }
@@ -93,7 +93,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **GET** /api/3/projects/{projectId}/settings 
+> **GET** /api/5/projects/{projectId}/settings 
 
 #### Using the GetSettingsWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -101,7 +101,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Get setting values
+    // Gets setting values for the project.
     ApiResponse<Dictionary<string, Object>> response = conClient.Settings.GetSettingsWithHttpInfo(projectId, search);
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -129,6 +129,9 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -136,7 +139,7 @@ No authorization required
 ## **UpdateSettingsAsync**
 > **Dictionary&lt;string, Object&gt; UpdateSettingsAsync (Guid projectId, Dictionary<string, Object> requestBody = null)**
 
-Update one or multiple setting values
+Updates one or multiple setting values in the project.
 
 
 
@@ -144,8 +147,8 @@ Update one or multiple setting values
 
 | Name | Type | Description | Notes |
 |------|------|-------------|-------|
-| **projectId** | **Guid** | Project Id |  |
-| **requestBody** | [**Dictionary&lt;string, Object&gt;**](Object.md) | Dictionary of key-value settings | [optional]  |
+| **projectId** | **Guid** | The unique identifier of the project. |  |
+| **requestBody** | [**Dictionary&lt;string, Object&gt;**](Object.md) | Dictionary of key-value pairs representing settings to update. | [optional]  |
 
 ### Return type
 
@@ -171,7 +174,7 @@ namespace Example
         {
             string ideaConFile = "testCon.ideaCon";
             
-            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 25.1"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
+            string ideaStatiCaPath = "C:\\Program Files\\IDEA StatiCa\\StatiCa 26.0"; // Path to the IdeaStatiCa.ConnectionRestApi.exe
             
             using (var clientFactory = new ConnectionApiServiceRunner(ideaStatiCaPath))
             {
@@ -183,11 +186,11 @@ namespace Example
                     Guid projectId = projData.ProjectId;
                     
                     // (Required) Select parameters
-                    var requestBody = new Dictionary<string, Object>(); // Dictionary<string, Object> | Dictionary of key-value settings (optional) 
+                    var requestBody = new Dictionary<string, Object>(); // Dictionary<string, Object> | Dictionary of key-value pairs representing settings to update. (optional) 
 
                     try
                     {
-                        // Update one or multiple setting values
+                        // Updates one or multiple setting values in the project.
                         Dictionary<string, Object> result = await conClient.Settings.UpdateSettingsAsync(projectId, requestBody);
                         Debug.WriteLine(result);
                     }
@@ -220,7 +223,7 @@ Looking for a code sample? request some help on our [discussion](https://github.
 
 All URIs are relative to *http://localhost*
 
-> **PUT** /api/3/projects/{projectId}/settings 
+> **PUT** /api/5/projects/{projectId}/settings 
 
 #### Using the UpdateSettingsWithHttpInfo variant
 This returns an ApiResponse object which contains the response data, status code and headers.
@@ -228,7 +231,7 @@ This returns an ApiResponse object which contains the response data, status code
 ```csharp
 try
 {
-    // Update one or multiple setting values
+    // Updates one or multiple setting values in the project.
     ApiResponse<Dictionary<string, Object>> response = conClient.Settings.UpdateSettingsWithHttpInfo(projectId, requestBody);
     Debug.Write("Status Code: " + response.StatusCode);
     Debug.Write("Response Headers: " + response.Headers);
@@ -256,6 +259,10 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
+| **401** | Unauthorized |  -  |
+| **404** | Not Found |  -  |
+| **422** | Unprocessable Content |  -  |
+| **500** | Internal Server Error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

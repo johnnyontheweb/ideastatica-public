@@ -1,6 +1,7 @@
 ﻿using IdeaStatiCa.BimApiLink.Hooks;
 using IdeaStatiCa.BimApiLink.Identifiers;
 using IdeaStatiCa.BimApiLink.Importers;
+using IdeaStatiCa.BimApiLink.Persistence;
 using IdeaStatiCa.BimApiLink.Plugin;
 using IdeaStatiCa.BimImporter;
 using IdeaStatiCa.BimImporter.Results;
@@ -16,6 +17,7 @@ namespace IdeaStatiCa.BimApiLink
 		protected string ApplicationName { get; }
 
 		private string _ideaStatiCaPath;
+		private string _ideaStatiCaArguments;
 		private IPluginLogger _pluginLogger;
 		private ResultsImportersConfiguration _resultsImportersConfiguration;
 		private BimImporterConfiguration _bimImporterConfiguration;
@@ -25,6 +27,7 @@ namespace IdeaStatiCa.BimApiLink
 		private IBimHostingFactory _bimHostingFactory = new GrpcBimHostingFactory();
 		private IProgressMessaging _progressMessaging;
 		private bool _highlightSelection = true;
+		private IProjectStorage _projectStorage;
 		protected IComparer<IIdentifier> _itemsComparer = null;
 
 		private readonly ImportersConfiguration _importersConfiguration = new ImportersConfiguration();
@@ -39,6 +42,19 @@ namespace IdeaStatiCa.BimApiLink
 		public BimLink WithIdeaStatiCa(string path)
 		{
 			_ideaStatiCaPath = path;
+			return this;
+		}
+
+		/// <summary>
+		/// Extra arguments for the IDEA StatiCa application, appended to the ones the host always passes
+		/// (<c>-automation</c>, <c>-project</c>, <c>-grpcPort</c>). Use it when the link has already collected what the
+		/// application would otherwise ask for — a project's design codes, say, so Checkbot creates it rather than
+		/// opening its New Project page (<c>-new -designCode:…</c>).
+		/// </summary>
+		/// <remarks>Not calling this leaves the command line exactly as it has always been.</remarks>
+		public BimLink WithIdeaStatiCaArguments(string arguments)
+		{
+			_ideaStatiCaArguments = arguments;
 			return this;
 		}
 
@@ -128,6 +144,20 @@ namespace IdeaStatiCa.BimApiLink
 			return this;
 		}
 
+		/// <summary>
+		/// Overrides the project storage (id-map persistence). Default is <c>null</c>, which keeps the standard
+		/// file-backed JSON persistence. Supply an <see cref="InMemoryProjectStorage"/> to keep no on-disk map —
+		/// used by the BIM Link Hub, where Model Coordinator owns the map and re-seeds the link via
+		/// <see cref="IdeaStatiCa.BimImporter.IBimIdMapAccess"/>.
+		/// </summary>
+		public BimLink WithProjectStorage(IProjectStorage projectStorage)
+		{
+			_projectStorage = projectStorage;
+			return this;
+		}
+
+		protected IProjectStorage ProjectStorageOverride => _projectStorage;
+
 		public IApplicationBimRunnable Create(IModel model)
 		{
 			if (model is null)
@@ -152,7 +182,8 @@ namespace IdeaStatiCa.BimApiLink
 				pluginLogger,
 				ApplicationName,
 				_ideaStatiCaPath,
-				_projectPath);
+				_projectPath,
+				_ideaStatiCaArguments);
 		}
 
 		private IApplicationBIM CreateApplicationBIM(IModel model, IPluginLogger pluginLogger, IProgressMessaging progressMessaging = null)
